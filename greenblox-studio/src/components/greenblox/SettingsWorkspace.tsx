@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import type { ProjectData } from "@/engine/types/engine";
 import { Gauge, Globe2, MonitorCog, Rocket, Save, Settings2, SlidersHorizontal, Sparkles, Users, X } from "lucide-react";
 
@@ -80,7 +81,7 @@ export function SettingsWorkspace({ project, onUpdateProject, onSave }: Settings
                   <div className="flex items-start gap-3">
                     <div className="relative h-[76px] w-[120px] shrink-0 overflow-hidden rounded-lg bg-black/30 ring-1 ring-white/[0.08]">
                       {project.thumbnail ? (
-                        <img src={project.thumbnail} alt="Cover" className="h-full w-full object-cover" />
+                        <Image src={project.thumbnail} alt="Cover" width={120} height={76} className="h-full w-full object-cover" />
                       ) : (
                         <div className="grid h-full w-full place-items-center text-[10px] text-white/30">No cover</div>
                       )}

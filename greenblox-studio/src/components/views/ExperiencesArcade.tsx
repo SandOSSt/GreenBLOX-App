@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { ProjectData } from "@/engine/types/engine";
 import { Gamepad2, Play, Code2, Eye, ThumbsUp, Users, Shield, Sparkles } from "lucide-react";
 
@@ -45,10 +46,11 @@ export const ExperiencesArcade: React.FC<ExperiencesArcadeProps> = ({ projects, 
 
           {/* Fullscreen interactive simulator banner */}
           <div className="relative w-full h-[520px] rounded-3xl overflow-hidden border border-slate-700 shadow-2xl bg-slate-900 flex flex-col items-center justify-center text-center p-8 group">
-            <img
+            <Image
               src={selectedToPlay.thumbnail}
               alt={selectedToPlay.title}
-              className="absolute inset-0 w-full h-full object-cover opacity-35 filter blur-[2px] group-hover:scale-105 transition duration-700"
+              fill
+              className="object-cover opacity-35 filter blur-[2px] group-hover:scale-105 transition duration-700"
             />
             <div className="relative z-10 max-w-2xl bg-slate-950/85 p-8 rounded-3xl border border-slate-800 backdrop-blur-md shadow-2xl flex flex-col items-center gap-4">
               <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
@@ -96,10 +98,11 @@ export const ExperiencesArcade: React.FC<ExperiencesArcadeProps> = ({ projects, 
             >
               <div>
                 <div className="relative h-52 w-full overflow-hidden">
-                  <img
+                  <Image
                     src={proj.thumbnail}
                     alt={proj.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    fill
+                    className="object-cover group-hover:scale-105 transition duration-500"
                   />
                   <div className="absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-emerald-400 border border-slate-800">
                     {proj.genre}

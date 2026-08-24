@@ -34,15 +34,20 @@ export const ViewportTab: React.FC<ViewportTabProps> = ({
   onSelectEntity,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const onSelectEntityRef = useRef(onSelectEntity);
   const [fps, setFps] = useState(60);
   const [isWPressed, setIsWPressed] = useState(false);
+
+  useEffect(() => {
+    onSelectEntityRef.current = onSelectEntity;
+  }, [onSelectEntity]);
 
   useEffect(() => {
     if (!containerRef.current) return;
     renderer.mount(containerRef.current, sceneData);
 
     const sub = renderer.onEntitySelected.connect((id) => {
-      onSelectEntity(id || null);
+      onSelectEntityRef.current(id || null);
     });
 
     const handleResize = () => {

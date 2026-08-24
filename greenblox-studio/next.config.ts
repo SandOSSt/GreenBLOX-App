@@ -9,6 +9,11 @@ import type { NextConfig } from "next";
  */
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["*.*.*.*", "*.local", "localhost", "*.localhost"],
+  // Explicit turbopack root to silence workspace root detection when multiple lockfiles exist
+  turbopack: {
+    // Use an absolute path to the studio folder so Next/Turbopack stops guessing workspace root
+    root: process.cwd(),
+  },
 };
 
 export default nextConfig;

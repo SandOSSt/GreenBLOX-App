@@ -127,7 +127,9 @@ export const PackageRegistryView: React.FC<PackageRegistryViewProps> = ({ instal
 
                 <div className="bg-emerald-950/30 p-3 rounded-xl border border-emerald-800 text-[11px] text-emerald-300 flex items-center gap-2">
                   <FileText className="w-4 h-4 shrink-0 text-emerald-400" />
-                  <span>To import in Lua scripts: <code className="bg-slate-950 px-1.5 py-0.5 rounded font-bold">require("{selectedPkg.packageName}")</code></span>
+                  <span>
+                    To import in Lua scripts: <code className="bg-slate-950 px-1.5 py-0.5 rounded font-bold">{`require("${selectedPkg.packageName}")`}</code>
+                  </span>
                 </div>
               </>
             ) : (

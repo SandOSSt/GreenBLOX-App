@@ -104,7 +104,7 @@ self.__SERVER_FILES_MANIFEST={
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "C:\\Users\\vanus\\Downloads\\greenbloxapp",
+    "outputFileTracingRoot": "C:\\Users\\vanus\\Downloads\\greenbloxapp\\greenblox-studio",
     "allowedDevOrigins": [
       "*.*.*.*",
       "*.local",
@@ -310,12 +310,12 @@ self.__SERVER_FILES_MANIFEST={
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.ts",
     "turbopack": {
-      "root": "C:\\Users\\vanus\\Downloads\\greenbloxapp"
+      "root": "C:\\Users\\vanus\\Downloads\\greenbloxapp\\greenblox-studio"
     },
     "distDirRoot": ".next"
   },
   "appDir": "C:\\Users\\vanus\\Downloads\\greenbloxapp\\greenblox-studio",
-  "relativeAppDir": "greenblox-studio",
+  "relativeAppDir": "",
   "files": [
     ".next\\routes-manifest.json",
     ".next\\server\\pages-manifest.json",

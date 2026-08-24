@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import type { ProjectData } from "@/engine/types/engine";
 import { HomeLibrarySection } from "./HomeLibrarySection";
 import StudioAccountBar from "./StudioAccountBar";
@@ -50,7 +51,7 @@ export function StudioHomeScreen({ projects, onCreateProject, onOpenProject, onO
     >
       <aside className="hidden w-[236px] shrink-0 flex-col border-r border-white/[0.07] bg-[#0e1015] md:flex">
         <div className="flex h-14 items-center gap-3 border-b border-white/[0.07] px-5">
-          <img src="/favicon.svg" alt="GreenBlox Studio" className="h-7 w-7 rounded-md" />
+          <Image src="/favicon.svg" alt="GreenBlox Studio" width={28} height={28} className="h-7 w-7 rounded-md" />
           <div className="min-w-0">
             <div className="truncate text-[15px] font-semibold tracking-tight">GreenBlox Studio</div>
           </div>
@@ -117,10 +118,11 @@ export function StudioHomeScreen({ projects, onCreateProject, onOpenProject, onO
             {featured && (
               <section className="gb-card relative overflow-hidden rounded-[22px] border border-white/[0.06] shadow-[0_22px_70px_rgba(0,0,0,0.32)]">
                 <div className="relative min-h-[310px] md:min-h-[360px]">
-                  <img
+                  <Image
                     src={featured.thumbnail}
                     alt={featured.title}
-                    className="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-500 group-hover:scale-[1.012]"
+                    fill
+                    className="object-cover opacity-55 transition duration-500 group-hover:scale-[1.012]"
                   />
                   <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,9,12,0.92)_0%,rgba(7,9,12,0.55)_45%,rgba(7,9,12,0.06)_100%)]" />
                   <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#08090c] to-transparent" />
@@ -157,10 +159,11 @@ export function StudioHomeScreen({ projects, onCreateProject, onOpenProject, onO
                     style={{ boxShadow: "0 12px 32px rgba(0,0,0,0.24)" }}
                   >
                     <div className="relative aspect-[16/10] overflow-hidden bg-[#11141a]">
-                      <img
+                      <Image
                         src={project.thumbnail}
                         alt={project.title}
-                        className="h-full w-full object-cover opacity-80 transition duration-300 group-hover:scale-[1.025]"
+                        fill
+                        className="object-cover opacity-80 transition duration-300 group-hover:scale-[1.025]"
                       />
                       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.04),rgba(0,0,0,0.32)_100%)]" />
                       <div className="absolute left-3 top-3 rounded-md bg-black/55 px-2 py-1 text-[10px] font-semibold tracking-wide text-white/85 backdrop-blur-md">

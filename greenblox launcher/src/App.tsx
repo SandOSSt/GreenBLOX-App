@@ -40,10 +40,20 @@ type ActiveGame = {
   joinCode?: string;
 };
 
-// The studio backend runs on the same host as the launcher, port 3001.
-// Deriving it from the page URL lets a friend on another computer reach
-// http://<your-ip>:3001 instead of their own localhost.
-const STUDIO_API = `http://${window.location.hostname || "localhost"}:3001/api/projects`;
+function getStudioApiBaseUrl(): string {
+  const configured = import.meta.env.VITE_STUDIO_API_BASE_URL;
+  if (typeof configured === "string" && configured.trim()) {
+    return configured.trim().replace(/\/+$/, "");
+  }
+
+  if (typeof window !== "undefined") {
+    return `http://${window.location.hostname || "localhost"}:3001`;
+  }
+
+  return "http://localhost:3001";
+}
+
+const STUDIO_API = `${getStudioApiBaseUrl()}/api/projects`;
 
 function readJSON<T>(key: string, fallback: T): T {
   try {

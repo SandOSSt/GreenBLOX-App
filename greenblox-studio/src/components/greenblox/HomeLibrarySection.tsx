@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import type { ProjectData } from "@/engine/types/engine";
 import { Archive, ArrowRight, Box, FolderKanban, LayoutTemplate, Play, Plus, Search } from "lucide-react";
 
@@ -37,7 +38,7 @@ export function HomeLibrarySection({ section, projects, onOpenProject, onCreateP
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project) => <button key={project.id ?? project.title} onClick={() => onOpenProject(project)} className="gb-card gb-surface-soft overflow-hidden rounded-2xl text-left hover:border-white/[0.16]"><div className="aspect-[16/9] overflow-hidden bg-black/20"><img src={project.thumbnail} alt={project.title} className="h-full w-full object-cover opacity-75 transition duration-300 group-hover:scale-105" /></div><div className="p-4"><div className="truncate text-sm font-semibold text-white">{project.title}</div><div className="mt-1 line-clamp-2 text-xs leading-5 text-white/40">{project.description}</div><div className="mt-4 flex items-center justify-between text-[10px] text-white/32"><span>{project.genre}</span><span>{project.isPublished ? "Published" : "Private"}</span></div></div></button>)}
+          {projects.map((project) => <button key={project.id ?? project.title} onClick={() => onOpenProject(project)} className="gb-card gb-surface-soft overflow-hidden rounded-2xl text-left hover:border-white/[0.16]"><div className="relative aspect-[16/9] overflow-hidden bg-black/20"><Image src={project.thumbnail} alt={project.title} fill className="object-cover opacity-75 transition duration-300 group-hover:scale-105" /></div><div className="p-4"><div className="truncate text-sm font-semibold text-white">{project.title}</div><div className="mt-1 line-clamp-2 text-xs leading-5 text-white/40">{project.description}</div><div className="mt-4 flex items-center justify-between text-[10px] text-white/32"><span>{project.genre}</span><span>{project.isPublished ? "Published" : "Private"}</span></div></div></button>)}
           {projects.length === 0 && <div className="rounded-2xl border border-dashed border-white/[0.09] p-8 text-center text-xs text-white/36 sm:col-span-2 xl:col-span-3"><Play className="mx-auto mb-3 h-6 w-6 text-white/20" />No projects yet. <button onClick={onCreateProject} className="font-semibold text-emerald-200 hover:text-emerald-100">Create one <Plus className="inline h-3.5 w-3.5" /></button></div>}
         </div>
       )}

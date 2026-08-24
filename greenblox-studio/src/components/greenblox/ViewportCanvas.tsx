@@ -69,7 +69,7 @@ export function ViewportCanvas({
       selectionConnection.disconnect();
       observer.disconnect();
     };
-  }, [ecs, renderer]);
+  }, [ecs, renderer, sceneData]);
 
   useEffect(() => {
     renderer.applyEnvironment(sceneData.environment);

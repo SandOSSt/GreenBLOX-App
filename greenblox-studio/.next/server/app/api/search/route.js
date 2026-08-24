@@ -1,9 +1,9 @@
 var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/search/route.js")
-R.c("server/chunks/greenblox-studio_0uefn7d._.js")
-R.c("server/chunks/[root-of-the-server]__08xjsvh._.js")
-R.c("server/chunks/[root-of-the-server]__0d5wy~8._.js")
-R.c("server/chunks/[root-of-the-server]__0t~z36.._.js")
-R.c("server/chunks/0ut2_next_0tbhdh6._.js")
-R.c("server/chunks/greenblox-studio__next-internal_server_app_api_search_route_actions_0u4-vq5.js")
-R.m(37459)
-module.exports=R.m(37459).exports
+R.c("server/chunks/_00rkgno._.js")
+R.c("server/chunks/[root-of-the-server]__11tfiw8._.js")
+R.c("server/chunks/[root-of-the-server]__05.jlhr._.js")
+R.c("server/chunks/[root-of-the-server]__11j~5mn._.js")
+R.c("server/chunks/node_modules_next_04~_e52._.js")
+R.c("server/chunks/_next-internal_server_app_api_search_route_actions_0bffyy~.js")
+R.m(62518)
+module.exports=R.m(62518).exports

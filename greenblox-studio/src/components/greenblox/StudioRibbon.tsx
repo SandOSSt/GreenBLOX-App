@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   Anchor,
   Clipboard,
@@ -127,7 +128,7 @@ export function StudioRibbon({
           onClick={onBackHome}
           className="mr-1 inline-flex h-8 shrink-0 items-center gap-2 rounded-md px-3 text-[12px] font-semibold text-white/72 transition hover:bg-white/[0.045] hover:text-white"
         >
-          <img src="/favicon.svg" alt="GreenBlox Studio" className="h-4 w-4 rounded-sm" />
+          <Image src="/favicon.svg" alt="GreenBlox Studio" width={16} height={16} className="h-4 w-4 rounded-sm" />
           GreenBlox
         </button>
 

@@ -7,7 +7,7 @@
    the Studio architecture. The react-hooks guards (immutability /
    set-state-in-effect) are meant for React state, not external imperative
    engines. */
-/* eslint-disable react-hooks/immutability, react-hooks/set-state-in-effect */
+/* eslint-disable react-hooks/immutability, react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { AnimationClip, DebugLog, Entity, ProjectData, TransformComponent, UICanvasElement, Vector3Data } from "@/engine/types/engine";
@@ -237,6 +237,7 @@ export default function GreenBloxPage() {
     pushLog(makeLog("info", "Engine", `Loaded project '${normalized.title}' into GreenBlox runtime.`));
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: run once on mount
   useEffect(() => {
     const initialize = async () => {
       try {
@@ -331,6 +332,7 @@ export default function GreenBloxPage() {
       transformStartSub.disconnect();
       transformEndSub.disconnect();
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- subscriptions are intentionally set up once for the current engine instances
   }, [ecs, luaEngine, physics, renderer, currentProject]);
 
   // Не тратим GPU впустую: когда открыта не-вьюпортная вкладка (Script/UI/
@@ -408,7 +410,7 @@ export default function GreenBloxPage() {
 
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [physics, playMode, renderer, scheduler]);
+  }, [physics, playMode, renderer, scheduler, ecs]);
 
   const handleCreateProject = async (config: NewExperienceConfig) => {
     const baseplateId = `baseplate_${Date.now()}`;
@@ -1267,6 +1269,7 @@ export default function GreenBloxPage() {
 
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- uses many editor handlers intentionally; handlers reference latest closures
   }, [screenMode, selectedEntityId, selectedEntityIds, entities, currentProject, activeTool, playMode]);
 
   if (!currentProject && projects.length === 0) {
