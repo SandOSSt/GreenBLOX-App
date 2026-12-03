@@ -36,9 +36,6 @@ export default function GameCard({ game, plays, onOpen, onPlay, onPlayMultiplaye
           loading="lazy"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.06]"
         />
-        <span className="absolute top-2 left-2 rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white uppercase backdrop-blur-sm">
-          {game.category}
-        </span>
         {onPlayMultiplayer && (
           <span
             role="button"

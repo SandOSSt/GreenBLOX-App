@@ -4,6 +4,8 @@ import type { SocialState } from "../social/useSocial";
 import { statusLabel } from "../social/useSocial";
 import { Avatar } from "./Avatar";
 import { IconSearch, IconUsers, IconX, IconPlus, IconCheck, IconPlay, IconChat } from "./Icons";
+import { useLanguage } from "../i18n";
+import PremiumBadge from "./premium/PremiumBadge";
 
 type Props = {
   social: SocialState;
@@ -19,7 +21,7 @@ function StatusDot({ status }: { status: string }) {
   return (
     <span
       className="inline-block h-2.5 w-2.5 rounded-full"
-      style={{ background: color, boxShadow: status !== "offline" ? `0 0 8px ${color}` : "none" }}
+      style={{ background: color }}
     />
   );
 }
@@ -37,30 +39,31 @@ function FriendRowCard({
   onRemove: (f: FriendEntry) => void;
   onOpenProfile?: (f: FriendEntry) => void;
 }) {
+  const { t } = useLanguage();
   return (
-    <div className="flex items-center justify-between rounded-[20px] border border-white/8 bg-[#191919] px-4 py-3">
-      <div className="flex min-w-0 items-center gap-3">
+    <div className="flex items-center justify-between rounded-[18px] border border-white/8 bg-[#242424] px-5 py-4 transition hover:border-white/15 hover:bg-[#292929]">
+      <div className="flex min-w-0 items-center gap-4">
         <div className="relative">
           <Avatar
             name={friend.name}
             color={friend.avatarColor}
-            size="md"
-            showOnline
-            online={friend.status !== "offline"}
-            status={friend.status}
+            size="lg"
           />
         </div>
         <div className="min-w-0">
-          <div className="truncate text-[14px] font-bold text-white">{friend.name}</div>
-          <div className="flex items-center gap-1.5 text-[12px] text-[#888]">
+          <div className="flex items-center gap-1.5 text-[17px] font-bold text-white">
+            <span className="truncate">{friend.name}</span>
+            {friend.premium && <PremiumBadge gold size={15} title="GreenBlox Premium" className="shrink-0" />}
+          </div>
+          <div className="flex items-center gap-1.5 text-[13px] text-white/45">
             <StatusDot status={friend.status} />
             {statusLabel(friend.status)}
           </div>
           {friend.session && (
-            <div className="mt-1 flex w-fit items-center gap-1.5 rounded-full bg-[#1ed760]/15 px-2 py-0.5 text-[10.5px] font-bold text-[#2ae06c]">
+            <div className="mt-2 flex w-fit items-center gap-1.5 rounded-[12px] bg-[#00B06F]/15 px-2.5 py-1 text-[11px] font-bold text-[#00B06F]">
               <IconPlay className="h-3 w-3" />
               <span className="max-w-[140px] truncate">{friend.session.placeTitle || "GreenBlox Place"}</span>
-              <span className="font-mono text-[#1ed760]">#{friend.session.code}</span>
+              <span className="font-mono text-[#00B06F]">#{friend.session.code}</span>
             </div>
           )}
         </div>
@@ -70,17 +73,17 @@ function FriendRowCard({
           <button
             type="button"
             onClick={() => onJoin(friend)}
-            className="rounded-full bg-[#1ed760] px-3 py-1.5 text-[12px] font-extrabold text-[#05210e] hover:bg-[#2ae06c]"
+            className="rounded-[12px] bg-[#00B06F] px-4 py-2 text-[12px] font-extrabold text-white hover:bg-[#00A265]"
             title={`Присоединиться к ${friend.session.placeTitle || "игре"}`}
           >
-            Играть
+            {t("play")}
           </button>
         )}
         {onOpenProfile && (
           <button
             type="button"
             onClick={() => onOpenProfile(friend)}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/6 text-[#999] hover:bg-[#1ed760]/20 hover:text-[#2ae06c]"
+            className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-white/6 text-white/45 hover:bg-[#00B06F]/20 hover:text-[#00B06F]"
             title="Открыть профиль"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -93,7 +96,7 @@ function FriendRowCard({
           <button
             type="button"
             onClick={() => onMessage(friend)}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/6 text-[#999] hover:bg-[#1ed760]/20 hover:text-[#2ae06c]"
+            className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-white/6 text-white/45 hover:bg-[#00B06F]/20 hover:text-[#00B06F]"
             title="Написать сообщение"
           >
             <IconChat className="h-4 w-4" />
@@ -102,7 +105,7 @@ function FriendRowCard({
         <button
           type="button"
           onClick={() => onRemove(friend)}
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/6 text-[#999] hover:bg-red-500/20 hover:text-red-300"
+          className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-white/6 text-white/45 hover:bg-red-500/20 hover:text-red-300"
           title="Удалить из друзей"
         >
           <IconX className="h-4 w-4" />
@@ -113,6 +116,7 @@ function FriendRowCard({
 }
 
 export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenProfile }: Props) {
+  const { t } = useLanguage();
   const [tab, setTab] = useState<"friends" | "incoming" | "outgoing">("friends");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -231,8 +235,8 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
   const renderUserActions = (user: { id: number; name: string; avatarColor: string }) => {
     if (friendIds.has(user.id)) {
       return (
-        <span className="rounded-full bg-[#1ed760]/15 px-3 py-1.5 text-[11px] font-bold text-[#2ae06c]">
-          ✓ В друзьях
+        <span className="rounded-full bg-[#00B06F]/15 px-3 py-1.5 text-[11px] font-bold text-[#00B06F]">
+          ✓ {t("inFriends")}
         </span>
       );
     }
@@ -245,7 +249,7 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
           onClick={() => req && handleCancel(req.requestId)}
           className="rounded-full bg-white/6 px-3 py-1.5 text-[11.5px] font-bold text-[#aaa] hover:bg-red-500/15 hover:text-red-300 disabled:opacity-50"
         >
-          Отменить заявку
+          {t("cancelRequest")}
         </button>
       );
     }
@@ -257,8 +261,8 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
             type="button"
             disabled={busyUserId === user.id}
             onClick={() => req && handleAccept(req.requestId)}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1ed760] text-[#05210e] hover:bg-[#2ae06c] disabled:opacity-50"
-            title="Принять"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#00B06F] text-white hover:bg-[#00A265] disabled:opacity-50"
+            title={t("accept")}
           >
             <IconCheck className="h-4 w-4" />
           </button>
@@ -267,7 +271,7 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
             disabled={busyUserId === user.id}
             onClick={() => req && handleDecline(req.requestId)}
             className="flex h-8 w-8 items-center justify-center rounded-full bg-white/6 text-[#999] hover:bg-red-500/20 hover:text-red-300 disabled:opacity-50"
-            title="Отклонить"
+            title={t("decline")}
           >
             <IconX className="h-4 w-4" />
           </button>
@@ -279,7 +283,7 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
         type="button"
         disabled={busyUserId === user.id}
         onClick={() => handleSend(user.id)}
-        className="rounded-full bg-white/8 px-3 py-1.5 text-[11.5px] font-bold text-white hover:bg-[#1ed760] hover:text-[#05210e] disabled:opacity-50"
+        className="rounded-full bg-white/8 px-3 py-1.5 text-[11.5px] font-bold text-white hover:bg-[#00B06F] disabled:opacity-50"
       >
         <IconPlus className="mr-1 inline h-3.5 w-3.5" />
         В друзья
@@ -288,35 +292,40 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
   };
 
   const tabs: { id: "friends" | "incoming" | "outgoing"; label: string; count: number }[] = [
-    { id: "friends", label: "Друзья", count: social.friends.length },
-    { id: "incoming", label: "Входящие", count: social.incoming.length },
-    { id: "outgoing", label: "Исходящие", count: social.outgoing.length },
+    { id: "friends", label: t("friends"), count: social.friends.length },
+    { id: "incoming", label: t("incoming"), count: social.incoming.length },
+    { id: "outgoing", label: t("outgoing"), count: social.outgoing.length },
   ];
 
   return (
     <div className="animate-fade-up">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-[18px] font-extrabold">
-          <IconUsers className="h-5 w-5 text-[#1ed760]" />
-          Друзья и заявки
-        </h2>
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-[34px] leading-[40px] font-bold text-white">{t("friends")}</h1>
+          <p className="mt-[10px] text-[15px] leading-[22px] font-medium text-white/45">
+            {t("friendsDescription")}
+          </p>
+        </div>
+        <span className="rounded-full bg-[#242424] px-4 py-2 text-[13px] font-semibold text-white/55">
+          {social.friends.length} {t("friendsCount")}
+        </span>
       </div>
 
       {/* Поиск игроков */}
-      <div className="mb-5 rounded-[24px] border border-white/8 bg-[#191919] p-4">
-        <div className="mb-3 flex items-center gap-2 text-[13px] font-bold text-[#ccc]">
-          <IconSearch className="h-4 w-4 text-[#1ed760]" />
-          Найти игрока
+      <div className="mt-[46px] mb-6">
+        <div className="mb-3 flex items-center gap-2 text-[16px] font-semibold tracking-[0.02em] text-white/55">
+          <IconSearch className="h-4 w-4 text-[#00B06F]" />
+          {t("findPlayer")}
         </div>
         <div className="relative">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Введи ник игрока, чтобы отправить заявку..."
-            className="h-11 w-full rounded-full border border-white/8 bg-[#111] px-4 pr-11 text-[13px] text-white placeholder:text-[#6b6b6b] focus:border-[#1ed760]/70"
+            placeholder={t("searchPlayerPlaceholder")}
+            className="h-[46px] w-full rounded-[12px] border border-white/8 bg-[#242424] px-4 pr-11 text-[13px] text-white placeholder:text-white/30 focus:border-[#00B06F]/70"
           />
           {searching && (
-            <span className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-[#1ed760] border-t-transparent" />
+            <span className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-[#00B06F] border-t-transparent" />
           )}
         </div>
         {results.length > 0 && (
@@ -339,7 +348,7 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
                   />
                   <div className="min-w-0">
                     <div className="truncate text-[13px] font-bold text-white">{user.name}</div>
-                    <div className="text-[11px] text-[#888]">Игрок GreenBlox</div>
+                    <div className="text-[11px] text-[#888]">{t("player")}</div>
                   </div>
                 </div>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -352,13 +361,13 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
         )}
         {query.trim() && !searching && results.length === 0 && (
           <div className="mt-3 rounded-[16px] bg-white/3 px-3 py-4 text-center text-[12.5px] text-[#888]">
-            По запросу «{query.trim()}» никого не найдено
+            {t("noSearchResults")}: «{query.trim()}»
           </div>
         )}
       </div>
 
       {/* Вкладки */}
-      <div className="mb-4 flex gap-2 border-b border-white/8 pb-2">
+      <div className="mb-6 flex gap-2 border-b border-white/8 pb-3">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -366,15 +375,15 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
             onClick={() => setTab(t.id)}
             className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-bold transition-all ${
               tab === t.id
-                ? "bg-[#1ed760] text-[#05210e] shadow-[0_0_16px_rgba(30,215,96,0.35)]"
-                : "bg-[#191919] text-[#aaa] hover:bg-[#242424] hover:text-white"
+                ? "bg-[#00B06F] text-white"
+                : "bg-transparent text-white/45 hover:bg-[#242424] hover:text-white"
             }`}
           >
             {t.label}
             {t.count > 0 && (
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[10px] font-black ${
-                  tab === t.id ? "bg-[#05210e]/20 text-[#05210e]" : "bg-[#1ed760]/20 text-[#2ae06c]"
+                  tab === t.id ? "bg-white/20 text-white" : "bg-[#00B06F]/20 text-[#00B06F]"
                 }`}
               >
                 {t.count}
@@ -394,20 +403,20 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
         <div>
           {social.loading ? (
             <div className="rounded-[24px] border border-dashed border-white/10 bg-[#141414] py-16 text-center text-[13px] text-[#888]">
-              Загрузка друзей...
+              {t("loadingFriends")}
             </div>
           ) : social.friends.length === 0 ? (
             <div className="rounded-[24px] border border-dashed border-white/10 bg-[#141414] py-16 text-center">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-white/5 text-[#1ed760]">
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-white/5 text-[#00B06F]">
                 <IconUsers className="h-7 w-7" />
               </div>
-              <div className="text-[15px] font-bold">У тебя пока нет друзей</div>
+              <div className="text-[15px] font-bold">{t("noFriends")}</div>
               <p className="mx-auto mt-1 max-w-xs text-[13px] text-[#888]">
-                Найди игрока по нику выше и отправь заявку в друзья.
+                {t("noFriendsDescription")}
               </p>
             </div>
           ) : (
-            <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {social.friends.map((friend) => (
                 <FriendRowCard
                   key={friend.id}
@@ -427,17 +436,17 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
         <div>
           {social.incoming.length === 0 ? (
             <div className="rounded-[24px] border border-dashed border-white/10 bg-[#141414] py-16 text-center text-[13px] text-[#888]">
-              Входящих заявок нет
+              {t("incomingEmpty")}
             </div>
           ) : (
-            <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {social.incoming.map((req) => (
-                <div key={req.requestId} className="flex items-center justify-between rounded-[20px] border border-white/8 bg-[#191919] px-4 py-3">
+                <div key={req.requestId} className="flex items-center justify-between rounded-[18px] border border-white/8 bg-[#242424] px-5 py-4">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={req.name} color={req.avatarColor} size="md" />
                     <div className="min-w-0">
                       <div className="truncate text-[14px] font-bold text-white">{req.name}</div>
-                      <div className="text-[11.5px] text-[#1ed760]">хочет дружить</div>
+                      <div className="text-[11.5px] text-[#00B06F]">{t("wantsToBeFriends")}</div>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -445,9 +454,9 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
                       type="button"
                       disabled={busyUserId === req.requestId}
                       onClick={() => handleAccept(req.requestId)}
-                      className="rounded-full bg-[#1ed760] px-3.5 py-1.5 text-[12px] font-extrabold text-[#05210e] hover:bg-[#2ae06c] disabled:opacity-50"
+                      className="rounded-[12px] bg-[#00B06F] px-3.5 py-1.5 text-[12px] font-extrabold text-white hover:bg-[#00A265] disabled:opacity-50"
                     >
-                      Принять
+                      {t("accept")}
                     </button>
                     <button
                       type="button"
@@ -455,7 +464,7 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
                       onClick={() => handleDecline(req.requestId)}
                       className="rounded-full bg-white/6 px-3 py-1.5 text-[12px] font-bold text-[#aaa] hover:bg-red-500/15 hover:text-red-300 disabled:opacity-50"
                     >
-                      Отклонить
+                      {t("decline")}
                     </button>
                   </div>
                 </div>
@@ -469,12 +478,12 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
         <div>
           {social.outgoing.length === 0 ? (
             <div className="rounded-[24px] border border-dashed border-white/10 bg-[#141414] py-16 text-center text-[13px] text-[#888]">
-              Исходящих заявок нет
+              {t("outgoingEmpty")}
             </div>
           ) : (
-            <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {social.outgoing.map((req) => (
-                <div key={req.requestId} className="flex items-center justify-between rounded-[20px] border border-white/8 bg-[#191919] px-4 py-3">
+                <div key={req.requestId} className="flex items-center justify-between rounded-[18px] border border-white/8 bg-[#242424] px-5 py-4">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={req.name} color={req.avatarColor} size="md" />
                     <div className="min-w-0">
@@ -488,7 +497,7 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
                     onClick={() => handleCancel(req.requestId)}
                     className="rounded-full bg-white/6 px-3 py-1.5 text-[12px] font-bold text-[#aaa] hover:bg-red-500/15 hover:text-red-300 disabled:opacity-50"
                   >
-                    Отменить
+                    {t("cancelRequest")}
                   </button>
                 </div>
               ))}
@@ -498,7 +507,7 @@ export function SocialSection({ social, myName, onJoinGame, onMessage, onOpenPro
       )}
 
       {toast && (
-        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#1ed760]/40 bg-[#111] px-4 py-2 text-[13px] font-bold shadow-[0_0_20px_rgba(30,215,96,0.25)] md:bottom-6">
+        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#00B06F]/40 bg-[#181818] px-4 py-2 text-[13px] font-bold md:bottom-6">
           {toast}
         </div>
       )}

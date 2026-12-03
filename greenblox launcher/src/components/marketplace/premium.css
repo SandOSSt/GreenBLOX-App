@@ -1,0 +1,1274 @@
+/* GreenBlox Premium — оформление страниц Premium и Trade внутри витрины.
+   Тёмная «золотая» тема: поверхности берут токены лаунчера (--gb-*), акценты —
+   собственная золотая палитра подписки. Все классы живут внутри .gbm-root
+   (витрина), поэтому наследуют переменные --gbm-* оттуда. */
+
+.gbm-root {
+  --prem-gold: #f5b301;
+  --prem-gold-soft: #ffe27a;
+  --prem-gold-deep: #c77d00;
+  --prem-ink: #1a1200;
+  --prem-surface: linear-gradient(160deg, rgba(245, 179, 1, 0.14), rgba(245, 179, 1, 0.02) 55%, transparent);
+  --prem-line: rgba(245, 179, 1, 0.32);
+  --prem-line-soft: rgba(245, 179, 1, 0.16);
+}
+
+/* ── Промо-полоса Premium на странице GB ─────────────────────────────────── */
+.gbm-prem-promo {
+  position: relative;
+  margin: 28px 0;
+  border: 1px solid var(--prem-line);
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 84% -20%, rgba(245, 179, 1, 0.28), transparent 60%),
+    var(--gb-glass-2, #1e1e1e);
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
+}
+
+.gbm-prem-promo-glow {
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(245, 179, 1, 0.4), transparent 70%);
+  pointer-events: none;
+  filter: blur(6px);
+}
+
+.gbm-prem-promo-body {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding: 20px 20px 8px;
+}
+
+.gbm-prem-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: rgba(245, 179, 1, 0.12);
+  border: 1px solid var(--prem-line-soft);
+}
+
+.gbm-prem-promo-text {
+  min-width: 0;
+}
+
+.gbm-prem-promo-text h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--gbm-text-strong, #fff);
+}
+
+.gbm-prem-promo-text p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--gbm-muted, #9a9a9a);
+}
+
+.gbm-prem-promo-text ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gbm-prem-promo-text li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gbm-text, #d5d5d5);
+}
+
+.gbm-prem-promo-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--prem-line-soft);
+}
+
+.gbm-prem-promo-price {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--prem-gold-soft);
+}
+
+/* ── Кнопка «Оформить Premium» (общая) ───────────────────────────────────── */
+.gbm-prem-cta {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--prem-ink);
+  background: linear-gradient(180deg, var(--prem-gold-soft), var(--prem-gold));
+  box-shadow: 0 8px 22px rgba(245, 179, 1, 0.34);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.gbm-prem-cta:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+/* ── Страница Premium ────────────────────────────────────────────────────── */
+.gbm-prem-page {
+  display: none;
+  min-height: 100%;
+  background: var(--gb-void, #121212);
+  color: var(--gbm-text-strong, #fff);
+}
+
+.gbm-prem-page.gbm-open {
+  display: block;
+}
+
+.gbm-prem-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 22px 24px 90px;
+}
+
+.gbm-prem-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 12px 0 28px;
+  padding: 28px 26px;
+  border: 1px solid rgba(245, 179, 1, 0.42);
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 32%),
+    radial-gradient(90% 160% at 8% -30%, rgba(245, 179, 1, 0.32), transparent 62%),
+    radial-gradient(80% 140% at 100% 120%, rgba(199, 125, 0, 0.26), transparent 60%),
+    var(--gb-glass-2, #1c1c1c);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.5),
+    0 0 46px rgba(245, 179, 1, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 0 0 1px rgba(255, 226, 122, 0.05) inset;
+}
+
+.gbm-prem-hero-glow {
+  position: absolute;
+  top: -60px;
+  left: 30px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(255, 226, 122, 0.28), transparent 70%);
+  pointer-events: none;
+}
+
+/* Диагональный блик, пробегающий по карточке — «стеклянный» отблеск
+   как на плитках PS5. Живёт поверх содержимого, поэтому идёт с z-index. */
+.gbm-prem-hero-sheen {
+  position: absolute;
+  top: -60%;
+  left: -35%;
+  width: 42%;
+  height: 240%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 34%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0.05) 66%,
+    transparent 100%
+  );
+  filter: blur(7px);
+  mix-blend-mode: screen;
+  transform: translateX(-160%) rotate(14deg);
+  animation: gbm-prem-sheen 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: 0.6s;
+}
+
+@keyframes gbm-prem-sheen {
+  0% {
+    transform: translateX(-160%) rotate(14deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 1;
+  }
+  58% {
+    transform: translateX(320%) rotate(14deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(320%) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+.gbm-prem-hero:hover .gbm-prem-hero-sheen {
+  animation-duration: 2.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gbm-prem-hero-sheen {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Настройка клиента «уменьшить движение» тоже гасит блик. */
+html[data-motion="reduced"] .gbm-prem-hero-sheen {
+  animation: none;
+  opacity: 0;
+}
+
+.gbm-prem-hero-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  flex-shrink: 0;
+  border-radius: 26px;
+  background: radial-gradient(circle at 40% 30%, rgba(255, 226, 122, 0.2), rgba(245, 179, 1, 0.05));
+  border: 1px solid var(--prem-line);
+  box-shadow: 0 0 40px rgba(245, 179, 1, 0.28);
+}
+
+.gbm-prem-hero-text {
+  position: relative;
+  min-width: 0;
+}
+
+.gbm-prem-hero-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--prem-gold-soft);
+  background: rgba(245, 179, 1, 0.12);
+  border: 1px solid var(--prem-line-soft);
+}
+
+.gbm-prem-hero-title {
+  margin: 0;
+  font-size: 46px;
+  line-height: 1.02;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  background: linear-gradient(180deg, #fff 20%, var(--prem-gold-soft) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gbm-prem-hero-tagline {
+  margin: 12px 0 0;
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--gbm-muted, #a2a2a2);
+}
+
+.gbm-prem-hero-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.gbm-prem-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--prem-ink);
+  background: linear-gradient(180deg, var(--prem-gold-soft), var(--prem-gold));
+  box-shadow: 0 10px 26px rgba(245, 179, 1, 0.34);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.gbm-prem-hero-cta:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.gbm-prem-hero-trade {
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--gbm-text-strong, #fff);
+  background: var(--gbm-hover-2, #2b2b2b);
+  border: 1px solid var(--gbm-border, #333);
+  transition: background 0.12s ease;
+}
+
+.gbm-prem-hero-trade:hover {
+  background: var(--gbm-hover, #333);
+}
+/* ── Заголовок секции ────────────────────────────────────────────────────── */
+.gbm-prem-sec-title {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--gbm-text-strong, #fff);
+}
+
+/* ── Список преимуществ (6 пунктов из ТЗ) ────────────────────────────────── */
+.gbm-prem-benefits {
+  margin: 0 0 40px;
+}
+
+.gbm-prem-benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.gbm-prem-benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--gbm-border, #2e2e2e);
+  border-radius: 14px;
+  background: var(--gb-surface, #1b1b1b);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.gbm-prem-benefit:hover {
+  border-color: var(--prem-line);
+  transform: translateY(-1px);
+}
+
+.gbm-prem-benefit-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(245, 179, 1, 0.1);
+  border: 1px solid var(--prem-line-soft);
+}
+
+.gbm-prem-benefit-text {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--gbm-text, #d6d6d6);
+}
+
+/* ── Ступени подписки ────────────────────────────────────────────────────── */
+.gbm-prem-plans {
+  margin: 0 0 12px;
+  scroll-margin-top: 24px;
+}
+
+.gbm-prem-plans-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.gbm-prem-plans-head .gbm-prem-sec-title {
+  margin: 0;
+}
+
+.gbm-prem-bonus-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--prem-gold-soft);
+  background: rgba(245, 179, 1, 0.12);
+  border: 1px solid var(--prem-line);
+}
+
+.gbm-prem-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.gbm-prem-plans-foot {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--gbm-muted, #8f8f8f);
+}
+
+/* ── Карточка одной ступени ──────────────────────────────────────────────── */
+.gbm-prem-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 22px 20px;
+  border: 1px solid var(--gbm-border, #2e2e2e);
+  border-radius: 18px;
+  background: var(--gb-surface, #1b1b1b);
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gbm-prem-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--prem-line);
+}
+
+.gbm-prem-card.is-featured {
+  border-color: var(--prem-line);
+  background:
+    radial-gradient(120% 90% at 50% -20%, rgba(245, 179, 1, 0.16), transparent 60%),
+    var(--gb-surface, #1b1b1b);
+  box-shadow: 0 20px 54px rgba(245, 179, 1, 0.16);
+}
+
+.gbm-prem-card.is-current {
+  border-color: rgba(30, 215, 96, 0.55);
+}
+
+.gbm-prem-card-flame {
+  position: absolute;
+  top: -12px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #1b1b1b;
+  border: 1px solid var(--prem-line);
+  box-shadow: 0 6px 20px rgba(245, 179, 1, 0.3);
+}
+
+.gbm-prem-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 16px;
+}
+
+.gbm-prem-card-head h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--prem-gold-soft);
+}
+
+.gbm-prem-card-gb {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--gbm-text-strong, #fff);
+}
+
+.gbm-prem-card-gb em {
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 800;
+  color: var(--gbm-muted, #9a9a9a);
+}
+
+.gbm-prem-card-per {
+  font-size: 12.5px;
+  color: var(--gbm-muted, #9a9a9a);
+}
+
+.gbm-prem-card-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+
+.gbm-prem-card-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--gbm-text, #cfcfcf);
+}
+
+.gbm-prem-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border-radius: 50%;
+  color: var(--prem-ink);
+  background: linear-gradient(180deg, var(--prem-gold-soft), var(--prem-gold));
+}
+
+.gbm-prem-card-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--prem-line-soft);
+}
+
+.gbm-prem-card-price {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--gbm-text-strong, #fff);
+}
+
+.gbm-prem-card-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--prem-ink);
+  background: linear-gradient(180deg, var(--prem-gold-soft), var(--prem-gold));
+  box-shadow: 0 8px 22px rgba(245, 179, 1, 0.28);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.gbm-prem-card-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.gbm-prem-card-btn:disabled {
+  cursor: not-allowed;
+  color: var(--gbm-muted, #8f8f8f);
+  background: var(--gbm-hover-2, #2b2b2b);
+  box-shadow: none;
+}
+/* ── Панель действующего подписчика ──────────────────────────────────────── */
+.gbm-prem-status {
+  margin: 0 0 34px;
+  padding: 20px 22px;
+  border: 1px solid var(--prem-line);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 160% at 100% -40%, rgba(245, 179, 1, 0.18), transparent 60%),
+    var(--gb-surface, #1b1b1b);
+}
+
+.gbm-prem-status-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--prem-line-soft);
+}
+
+.gbm-prem-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: rgba(245, 179, 1, 0.12);
+  border: 1px solid var(--prem-line-soft);
+}
+
+.gbm-prem-status-headtext {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.gbm-prem-status-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gbm-muted, #9a9a9a);
+}
+
+.gbm-prem-status-tier {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--gbm-text-strong, #fff);
+}
+
+.gbm-prem-status-live {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #05210e;
+  background: linear-gradient(180deg, #4ade80, #1ed760);
+}
+
+.gbm-prem-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  padding-top: 16px;
+}
+
+.gbm-prem-status-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gbm-prem-status-key {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gbm-text, #d2d2d2);
+}
+
+.gbm-prem-status-sub {
+  font-size: 12.5px;
+  color: var(--gbm-muted, #9a9a9a);
+}
+
+/* Тумблер автопродления */
+.gbm-prem-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--gbm-text, #d2d2d2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gbm-prem-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.gbm-prem-switch-knob {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--gbm-hover-2, #2f2f2f);
+  border: 1px solid var(--gbm-border, #3a3a3a);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.gbm-prem-switch-knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e8e8e8;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.gbm-prem-switch.is-on .gbm-prem-switch-knob {
+  background: linear-gradient(180deg, var(--prem-gold-soft), var(--prem-gold));
+  border-color: transparent;
+}
+
+.gbm-prem-switch.is-on .gbm-prem-switch-knob::after {
+  transform: translateX(18px);
+  background: var(--prem-ink);
+}
+
+.gbm-prem-switch-label {
+  white-space: nowrap;
+}
+
+/* Ежемесячное начисление */
+.gbm-prem-claim {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--prem-line-soft);
+}
+
+.gbm-prem-claim-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gbm-prem-claim-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--gbm-text-strong, #fff);
+}
+
+.gbm-prem-claim-sub {
+  font-size: 12.5px;
+  color: var(--gbm-muted, #9a9a9a);
+}
+
+.gbm-prem-claim-btn {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--prem-ink);
+  background: linear-gradient(180deg, var(--prem-gold-soft), var(--prem-gold));
+  box-shadow: 0 8px 22px rgba(245, 179, 1, 0.3);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.gbm-prem-claim-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.gbm-prem-claim-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ── Надбавка Premium на пакетах GB ──────────────────────────────────────── */
+.gbm-gb-prem-bonus {
+  margin-left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--prem-gold-soft);
+  background: rgba(245, 179, 1, 0.14);
+  border: 1px solid var(--prem-line);
+}
+
+/* ── Кнопка Premium в шапке витрины ──────────────────────────────────────── */
+.gbm-prem-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--prem-gold-soft);
+  background: rgba(245, 179, 1, 0.1);
+  border: 1px solid var(--prem-line);
+  transition: background 0.12s ease, filter 0.12s ease;
+}
+
+.gbm-prem-nav:hover {
+  background: rgba(245, 179, 1, 0.18);
+}
+
+.gbm-prem-nav.is-active {
+  color: var(--prem-ink);
+  background: linear-gradient(180deg, var(--prem-gold-soft), var(--prem-gold));
+  border-color: transparent;
+}
+
+/* Компактный значок Premium у ника (списки, ростеры, подписи). */
+.gbm-prem-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--prem-gold-soft);
+}
+/* ── Trade — обмен редкими (Limited) предметами ──────────────────────────── */
+.gbm-trade-page {
+  display: none;
+  min-height: 100%;
+  background: var(--gb-void, #121212);
+  color: var(--gbm-text-strong, #fff);
+}
+
+.gbm-trade-page.gbm-open {
+  display: block;
+}
+
+.gbm-trade-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 22px 24px 90px;
+}
+
+.gbm-trade-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 26px;
+  padding: 22px 24px;
+  border: 1px solid var(--prem-line);
+  border-radius: 18px;
+  background:
+    radial-gradient(110% 150% at 0% -30%, rgba(245, 179, 1, 0.2), transparent 62%),
+    var(--gb-glass-2, #1c1c1c);
+}
+
+.gbm-trade-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  background: rgba(245, 179, 1, 0.12);
+  border: 1px solid var(--prem-line-soft);
+}
+
+.gbm-trade-hero-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.gbm-trade-hero-sub {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--gbm-muted, #a2a2a2);
+}
+
+/* Форма нового обмена */
+.gbm-trade-composer {
+  margin: 0 0 30px;
+  padding: 20px 22px;
+  border: 1px solid var(--gbm-border, #2e2e2e);
+  border-radius: 18px;
+  background: var(--gb-surface, #1b1b1b);
+}
+
+.gbm-trade-sec-title {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.gbm-trade-field {
+  display: block;
+  margin-bottom: 18px;
+}
+
+.gbm-trade-field > span {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gbm-muted, #9a9a9a);
+}
+
+.gbm-trade-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gbm-trade-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 92px;
+  padding: 10px 8px;
+  border: 1px solid var(--gbm-border, #2e2e2e);
+  border-radius: 14px;
+  background: var(--gb-surface-2, #212121);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+
+.gbm-trade-tile:hover {
+  border-color: var(--prem-line-soft);
+  transform: translateY(-1px);
+}
+
+.gbm-trade-tile.is-selected {
+  border-color: var(--prem-gold);
+  background: rgba(245, 179, 1, 0.12);
+  box-shadow: 0 0 0 1px var(--prem-gold) inset;
+}
+
+.gbm-trade-tile-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #141414;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gbm-muted, #777);
+}
+
+.gbm-trade-tile-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gbm-trade-tile-name {
+  width: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--gbm-text, #cfcfcf);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbm-trade-hint {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--gbm-muted, #8f8f8f);
+}
+
+/* Кнопки Trade */
+.gbm-trade-btn {
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: filter 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+
+.gbm-trade-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.gbm-trade-btn.is-primary {
+  color: var(--prem-ink);
+  background: linear-gradient(180deg, var(--prem-gold-soft), var(--prem-gold));
+  box-shadow: 0 8px 20px rgba(245, 179, 1, 0.26);
+}
+
+.gbm-trade-btn.is-primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.gbm-trade-btn.is-ghost {
+  color: var(--gbm-text, #d6d6d6);
+  background: var(--gbm-hover-2, #2b2b2b);
+  border-color: var(--gbm-border, #333);
+}
+
+.gbm-trade-btn.is-ghost:hover:not(:disabled) {
+  background: var(--gbm-hover, #333);
+}
+
+.gbm-trade-submit {
+  margin-top: 4px;
+}
+
+/* Колонки предложений */
+.gbm-trade-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.gbm-trade-col {
+  min-width: 0;
+}
+
+.gbm-trade-history {
+  margin-top: 26px;
+}
+
+.gbm-trade-col-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.gbm-trade-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--prem-ink);
+  background: var(--prem-gold);
+}
+
+.gbm-trade-empty {
+  margin: 0;
+  padding: 26px 16px;
+  border: 1px dashed var(--gbm-border, #333);
+  border-radius: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--gbm-muted, #8f8f8f);
+}
+
+.gbm-trade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Карточка предложения */
+.gbm-trade-offer {
+  padding: 14px 16px;
+  border: 1px solid var(--gbm-border, #2e2e2e);
+  border-radius: 16px;
+  background: var(--gb-surface, #1b1b1b);
+}
+
+.gbm-trade-offer.is-done {
+  opacity: 0.72;
+}
+
+.gbm-trade-offer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.gbm-trade-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--gbm-text-strong, #fff);
+}
+
+.gbm-trade-who span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbm-trade-status {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--gbm-hover-2, #2b2b2b);
+  color: var(--gbm-muted, #9a9a9a);
+}
+
+.gbm-trade-status.is-pending {
+  color: var(--prem-gold-soft);
+  background: rgba(245, 179, 1, 0.14);
+}
+
+.gbm-trade-status.is-accepted {
+  color: #06210f;
+  background: linear-gradient(180deg, #4ade80, #1ed760);
+}
+
+.gbm-trade-status.is-declined,
+.gbm-trade-status.is-cancelled {
+  color: #ffb3b3;
+  background: rgba(239, 68, 68, 0.16);
+}
+
+.gbm-trade-swap {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.gbm-trade-side {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.gbm-trade-side-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gbm-muted, #8f8f8f);
+}
+
+.gbm-trade-arrow {
+  font-size: 20px;
+  color: var(--prem-gold-soft);
+}
+
+.gbm-trade-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.gbm-trade-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #141414;
+}
+
+.gbm-trade-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gbm-trade-thumb-ph {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gbm-muted, #777);
+}
+
+.gbm-trade-item-name {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gbm-text, #d2d2d2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbm-trade-none {
+  font-size: 15px;
+  color: var(--gbm-muted, #777);
+}
+
+.gbm-trade-offer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gbm-border, #2b2b2b);
+}
+
+/* Замок для игроков без подписки */
+.gbm-trade-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 26px;
+  border: 1px solid var(--prem-line);
+  border-radius: 20px;
+  text-align: center;
+  background:
+    radial-gradient(120% 120% at 50% -20%, rgba(245, 179, 1, 0.18), transparent 62%),
+    var(--gb-surface, #1b1b1b);
+}
+
+.gbm-trade-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  background: rgba(245, 179, 1, 0.12);
+  border: 1px solid var(--prem-line);
+  box-shadow: 0 0 34px rgba(245, 179, 1, 0.22);
+}
+
+.gbm-trade-lock h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.gbm-trade-lock p {
+  margin: 0;
+  max-width: 440px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gbm-muted, #a2a2a2);
+}

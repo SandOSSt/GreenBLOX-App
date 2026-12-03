@@ -7,21 +7,35 @@ import {
   type Game,
   type NotificationItem,
 } from "../data";
-import LauncherHome from "./LauncherHome";
+import DiscoverHome from "./DiscoverHome";
+import LauncherSidebar from "./LauncherSidebar";
 import LibraryView from "./LibraryView";
-import SearchBar from "./SearchBar";
 import AvatarCircle from "./AvatarCircle";
 import { SocialSection } from "./SocialSection";
 import OnlineChat from "./OnlineChat";
+import SearchBar from "./SearchBar";
 import SocialProfileView, { UserAvatar } from "./SocialProfileView";
 import FriendProfileView from "./FriendProfileView";
 import type { CreatorProjectCardInfo } from "./CreatorProjectCard";
-import SettingsView, { type SettingsTab } from "./SettingsView";
+import { SettingsShell } from "./settings/SettingsShell";
+import type { SettingsTab } from "./settings/tabs";
+import { AvatarEditorView } from "./avatar-editor/AvatarEditorView";
+import MarketplaceView from "./marketplace/MarketplaceView";
+import { DEFAULT_AVATAR, type AvatarColors } from "../game/Avatar";
 import type { ProfileData, PlayStat, Badge, ProfileStats, UserLevel } from "./types";
 import type { SocialState } from "../social/useSocial";
 import { statusLabel } from "../social/useSocial";
+import { useLanguage } from "../i18n";
 import type { ChatState } from "../social/useChat";
-import { socialApi, type FriendEntry, type PublicProfile, type SearchResult } from "../social/api";
+import type { NotificationsState } from "../social/useNotifications";
+import {
+  socialApi,
+  type FriendEntry,
+  type PremiumStatus,
+  type PublicProfile,
+  type SearchResult,
+} from "../social/api";
+import PremiumBadge from "./premium/PremiumBadge";
 import {
   IconBell,
   IconBox,
@@ -33,16 +47,17 @@ import {
   IconLock,
   IconPlay,
   IconPlus,
-  IconSend,
   IconSettings,
   IconShop,
+  IconSend,
+  IconShield,
   IconStar,
   IconUsers,
   IconX,
   LogoMark,
 } from "./Icons";
 
-type View = "home" | "recs" | "shop" | "friends" | "friendProfile" | "profile" | "settings";
+type View = "home" | "recs" | "shop" | "inventory" | "friends" | "friendProfile" | "profile" | "settings";
 type Overlay = "none" | "notify" | "chat" | "friendProfile" | "addFriend" | "joinCode" | "game";
 
 type Props = {
@@ -53,21 +68,57 @@ type Props = {
   userAvatarColor?: string;
   userCoverStyle?: string;
   userStatusQuote?: string;
+  /** Админ-роль со студии (admin / super_admin / moderator) — для бейджа. */
+  userRole?: string;
+  /** Баланс GBX со студии (выставляется в админ-панели). */
+  userBalance?: number;
+  /** Активна ли подписка GreenBlox Premium — значок у ника в хедере. */
+  userPremium?: boolean;
+  /** Полный статус подписки (ступень, сроки) — для значка/панели. */
+  userPremiumStatus?: PremiumStatus | null;
+  /** Смена статуса подписки из витрины — обновляет значок в хедере сразу. */
+  onPremiumChange?: (status: PremiumStatus | null) => void;
+  /** Кастомные цвета аватара (R6, 7 частей) — для 3D-предпросмотра в магазине. */
+  colors?: AvatarColors;
   studioGames?: Game[];
+  studioCatalogLoading?: boolean;
+  studioCatalogError?: string | null;
+  onRetryStudioCatalog?: () => void;
   social?: SocialState;
   chat?: ChatState;
+  /** Уведомления (подарки GBX, роли) и события админ-панели. */
+  notifications?: NotificationsState;
   myUserId?: number | null;
   onJoinByCode?: (code: string, placeTitle: string) => void;
-  onUpdateProfile: (updated: Partial<ProfileData>) => void;
+  /** Обновление профиля/сессии: часть полей ProfileData + служебные поля
+   *  (например balance — после покупки предмета в магазине аватаров, или
+   *  premium/premiumStatus — после оформления/смены подписки Premium). */
+  onUpdateProfile: (
+    updated: Partial<ProfileData> & {
+      balance?: number;
+      colors?: AvatarColors;
+      premium?: boolean;
+      premiumStatus?: PremiumStatus | null;
+    }
+  ) => void;
   onLogout: () => void;
   onPlayGame?: (game: Game) => void;
   onPlayMultiplayer?: (game: Game) => void;
   onOpenStudio?: () => void;
+  /** Открыть экран выбора сервера заново (десктоп-клиент). */
+  onChangeServer?: () => void;
   /** Запустить студийную карту по id (из профиля создателя). */
   onPlayCreatorProject?: (project: CreatorProjectCardInfo) => void;
 };
 
-type FriendCard = { id: string; name: string; color: string; activity?: string };
+type FriendCard = {
+  id: string;
+  name: string;
+  color: string;
+  activity?: string;
+  status?: string;
+  session?: { code: string; placeTitle?: string };
+};
 
 function nowTime() {
   return new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
@@ -93,6 +144,20 @@ function friendStatusText(friend: FriendEntry): string {
   return "Не в сети";
 }
 
+/** Иконка персонального уведомления из колокольчика (подарок GBX, роль, система). */
+function notifIcon(type: string) {
+  if (type === "gift") return <img src="/GBX.svg" alt="" className="h-4 w-4" />;
+  if (type === "role") return <IconShield className="h-4 w-4" />;
+  return <IconBell className="h-4 w-4" />;
+}
+
+/** Фон иконки уведомления по типу. */
+function notifIconBg(type: string): string {
+  if (type === "gift") return "bg-[#EEDFA2]/15 text-[#EEDFA2]";
+  if (type === "role") return "bg-blue-500/15 text-blue-300";
+  return "bg-zinc-500/15 text-zinc-300";
+}
+
 function loadJSON<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -111,9 +176,19 @@ export default function Launcher({
   userAvatarColor,
   userCoverStyle,
   userStatusQuote,
+  userRole,
+  userBalance,
+  userPremium,
+  userPremiumStatus,
+  onPremiumChange,
+  colors,
   studioGames = [],
+  studioCatalogLoading = false,
+  studioCatalogError,
+  onRetryStudioCatalog,
   social,
   chat,
+  notifications,
   myUserId,
   onJoinByCode,
   onUpdateProfile,
@@ -121,25 +196,28 @@ export default function Launcher({
   onPlayGame,
   onPlayMultiplayer,
   onOpenStudio,
+  onChangeServer,
   onPlayCreatorProject,
 }: Props) {
+  const { t } = useLanguage();
+  // Значок Premium у ника: подписка жива, если статус активен (флаг + срок).
+  const premiumActive = Boolean(userPremium ?? userPremiumStatus?.active);
+  const isAdmin = userRole === "admin" || userRole === "super_admin";
+  const roleLabel =
+    userRole === "super_admin"
+      ? "Супер-админ"
+      : userRole === "admin"
+        ? "Админ"
+        : userRole === "moderator"
+          ? "Модератор"
+          : null;
   const [view, setView] = useState<View>("home");
   const [overlay, setOverlay] = useState<Overlay>("none");
   const [activeGame, setActiveGame] = useState<Game | null>(null);
 
-  // Theme & settings
-  const [theme, setTheme] = useState<string>(() => loadJSON("gb-theme", "greenblox"));
-  const [density, setDensity] = useState<string>(() => loadJSON("gb-density", "normal"));
-  const [volume, setVolume] = useState<number>(() => loadJSON("gb-volume", 80));
-  const [soundFx, setSoundFx] = useState<boolean>(() => loadJSON("gb-soundfx", true));
-  const [notifFriends, setNotifFriends] = useState<boolean>(() => loadJSON("gb-n-friends", true));
-  const [notifGames, setNotifGames] = useState<boolean>(() => loadJSON("gb-n-games", true));
-  const [quality, setQuality] = useState<string>(() => loadJSON("gb-quality", "Высокое"));
-  const [fpsLimit, setFpsLimit] = useState<string>(() => loadJSON("gb-fps", "60 FPS"));
-  const [displayMode, setDisplayMode] = useState<string>(() => loadJSON("gb-display", "В окне"));
-  const [hardwareAccel, setHardwareAccel] = useState<boolean>(() => loadJSON("gb-hwaccel", true));
-  const [privacyPrivacy, setPrivacyPrivacy] = useState<string>(() => loadJSON("gb-privacy-msg", "Все"));
-  const [showActivity, setShowActivity] = useState<boolean>(() => loadJSON("gb-activity", true));
+  // Настройки клиента (тема, звук, графика, язык) живут в общем хранилище
+  // `src/settings` — раньше здесь был свой набор состояний на старые ключи
+  // localStorage, из-за чего новая страница настроек не могла их видеть.
 
   // User state
   const [favorites, setFavorites] = useState<string[]>(() => loadJSON("gb-favorites", []));
@@ -205,7 +283,8 @@ export default function Launcher({
   const [myCreatorProjects, setMyCreatorProjects] = useState<CreatorProjectCardInfo[]>([]);
 
   const userColor = profile.avatarColor;
-  const unread = notes.filter((n) => n.unread).length;
+  const serverUnread = notifications?.unread ?? 0;
+  const unread = serverUnread + notes.filter((n) => n.unread).length;
   const activeThread = threads.find((t) => t.id === activeThreadId) ?? null;
   const socialEnabled = Boolean(social);
 
@@ -246,22 +325,9 @@ export default function Launcher({
     };
   }, [socialEnabled, myUserId]);
 
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("gb-theme", JSON.stringify(theme));
-  }, [theme]);
-
-  useEffect(() => localStorage.setItem("gb-density", JSON.stringify(density)), [density]);
-  useEffect(() => localStorage.setItem("gb-volume", JSON.stringify(volume)), [volume]);
-  useEffect(() => localStorage.setItem("gb-soundfx", JSON.stringify(soundFx)), [soundFx]);
-  useEffect(() => localStorage.setItem("gb-n-friends", JSON.stringify(notifFriends)), [notifFriends]);
-  useEffect(() => localStorage.setItem("gb-n-games", JSON.stringify(notifGames)), [notifGames]);
-  useEffect(() => localStorage.setItem("gb-quality", JSON.stringify(quality)), [quality]);
-  useEffect(() => localStorage.setItem("gb-fps", JSON.stringify(fpsLimit)), [fpsLimit]);
-  useEffect(() => localStorage.setItem("gb-display", JSON.stringify(displayMode)), [displayMode]);
-  useEffect(() => localStorage.setItem("gb-hwaccel", JSON.stringify(hardwareAccel)), [hardwareAccel]);
-  useEffect(() => localStorage.setItem("gb-privacy-msg", JSON.stringify(privacyPrivacy)), [privacyPrivacy]);
-  useEffect(() => localStorage.setItem("gb-activity", JSON.stringify(showActivity)), [showActivity]);
+  // Тема, плотность, объём и прочие настройки применяются хранилищем
+  // (`applyAppearance` пишет `data-*` и CSS-переменные на <html>), поэтому
+  // здесь осталось только то состояние, которое принадлежит лаунчеру.
   useEffect(() => localStorage.setItem("gb-favorites", JSON.stringify(favorites)), [favorites]);
   useEffect(() => localStorage.setItem("gb-friends", JSON.stringify(friendList)), [friendList]);
   useEffect(() => localStorage.setItem("gb-threads", JSON.stringify(threads)), [threads]);
@@ -345,12 +411,13 @@ export default function Launcher({
   const onlineFriends: FriendCard[] = useMemo(() => {
     if (social) {
       return social.friends
-        .filter((f) => f.status !== "offline")
         .slice(0, 12)
         .map((f) => ({
           id: String(f.id),
           name: f.name,
           color: f.avatarColor,
+          status: f.status,
+          session: f.session,
           activity: f.session
             ? `Играет в ${f.session.placeTitle || "GreenBlox Place"}`
             : f.status === "in_studio"
@@ -358,7 +425,7 @@ export default function Launcher({
               : "В лаунчере",
         }));
     }
-    return friendList.map((f) => ({ id: f.id, name: f.name, color: f.color, activity: "В лаунчере" }));
+    return friendList.map((f) => ({ id: f.id, name: f.name, color: f.color, status: "offline", activity: "Не в сети" }));
   }, [social, friendList]);
 
   useEffect(() => {
@@ -543,17 +610,19 @@ export default function Launcher({
     setSelectedFriend(local);
   }
 
-  /** Открыть модалку с играми создателя (клик по карточке «Создатели рядом»). */
-  function openCreatorGames(creator: { name: string; games: Game[] }) {
-    setViewingCreator(creator);
-  }
-
   /** Open the online chat with a backend friend (creates a thread on demand). */
   function openSocialChat(peerId: number, name: string, avatarColor: string) {
     if (chat && myUserId != null) {
       chat.openThread(peerId, name, avatarColor).catch(() => {});
       setOverlay("chat");
     }
+
+  }
+
+  function toggleNotifications() {
+    setOverlay((current) => (current === "notify" ? "none" : "notify"));
+    setNotes((items) => items.map((item) => ({ ...item, unread: false })));
+    notifications?.markAllRead();
   }
 
   /** Загрузить публичный профиль игрока (био, статистика, уровень) с сервера.
@@ -633,6 +702,53 @@ export default function Launcher({
       .catch(() => setToast("Не удалось обновить лайк"));
   }
 
+  /** Подарить GBX другу/игроку: списывает с баланса и обновляет хедер. */
+  const handleGift = async (friend: FriendEntry, amount: number) => {
+    try {
+      const res = await socialApi.gift(friend.id, amount);
+      onUpdateProfile({ balance: res.balance });
+      setToast(res.message);
+    } catch (err: any) {
+      setToast(err?.message ?? "Не удалось подарить GBX");
+    }
+  };
+
+  /** Пожаловаться на игрока: жалоба уходит модераторам. */
+  const handleReport = async (
+    friend: FriendEntry,
+    payload: { reason: string; details: string; severity: "low" | "medium" | "high" }
+  ) => {
+    try {
+      await socialApi.report(friend.id, payload);
+      setToast(`Жалоба на ${friend.name} отправлена модераторам`);
+    } catch (err: any) {
+      setToast(err?.message ?? "Не удалось отправить жалобу");
+    }
+  };
+
+  const handleSafety = async (friend: FriendEntry, mode: "block" | "mute") => {
+    try {
+      await socialApi.setSafetyUser(friend.id, mode);
+      setToast(mode === "block" ? `Игрок ${friend.name} заблокирован` : `Игрок ${friend.name} заглушён`);
+    } catch (err: any) {
+      setToast(err?.message ?? "Не удалось применить настройки безопасности");
+    }
+  };
+
+  const handleUnSafety = async (friend: FriendEntry, mode: "block" | "mute") => {
+    try {
+      await socialApi.unblockUser(friend.id, mode);
+      setToast(mode === "block" ? `Игрок ${friend.name} разблокирован` : `Заглушка для ${friend.name} снята`);
+    } catch (err: any) {
+      setToast(err?.message ?? "Не удалось снять настройку безопасности");
+    }
+  };
+
+  const handleGetSafety = async () => {
+    const result = await socialApi.getSafetyBlocks();
+    return result.blocks.map((block) => ({ userId: block.userId, mode: block.mode }));
+  };
+
   const stats: ProfileStats = {
     totalPlays,
     gamesPlayed: Object.keys(playStats).length,
@@ -642,9 +758,86 @@ export default function Launcher({
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#0e0e0e] text-white">
+    <div className="relative flex h-screen flex-row overflow-hidden bg-[#0e0e0e] text-white">
+      {studioCatalogLoading && studioGames.length === 0 && (
+        <div
+          role="status"
+          className="absolute left-1/2 top-3 z-[70] -translate-x-1/2 rounded-full border border-white/10 bg-[#181818]/95 px-4 py-2 text-[12px] font-semibold text-white/75 shadow-[0_10px_35px_rgba(0,0,0,0.45)]"
+        >
+          Загружаем карты из Studio...
+        </div>
+      )}
+      {studioCatalogError && (
+        <div
+          role="alert"
+          className="absolute left-1/2 top-3 z-[71] flex max-w-[min(90vw,720px)] -translate-x-1/2 items-center gap-3 rounded-xl border border-white/15 bg-[#181818]/95 px-4 py-3 text-[12px] text-white/85 shadow-[0_10px_35px_rgba(0,0,0,0.45)]"
+        >
+          <span>{studioCatalogError}</span>
+          {onRetryStudioCatalog && (
+            <button
+              type="button"
+              onClick={onRetryStudioCatalog}
+              className="shrink-0 rounded-lg border border-white/20 px-3 py-1.5 font-bold text-white transition hover:bg-white/10"
+            >
+              Повторить
+            </button>
+          )}
+        </div>
+      )}
+      <LauncherSidebar
+        active={view === "friendProfile" ? "friends" : view === "inventory" ? "shop" : view}
+        chatOpen={overlay === "chat"}
+        unread={unread}
+        userName={profile.name}
+        userColor={userColor}
+        premium={premiumActive}
+        onNavigate={(nextView) => {
+          setView(nextView);
+          setOverlay("none");
+        }}
+        onToggleChat={() => {
+          if (overlay === "chat") {
+            setOverlay("none");
+            return;
+          }
+          chat?.closeThread();
+          setActiveThreadId(null);
+          setOverlay("chat");
+        }}
+        onToggleNotifications={toggleNotifications}
+        onOpenStudio={onOpenStudio}
+        onChangeServer={onChangeServer}
+        onJoinByCode={() => setOverlay("joinCode")}
+        toast={setToast}
+      />
+      {(social?.connection === "offline" || social?.connection === "connecting") && (
+        <div
+          role="status"
+          className="absolute left-1/2 top-3 z-[70] flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/10 bg-[#181818]/95 px-4 py-2 shadow-[0_10px_35px_rgba(0,0,0,0.45)] backdrop-blur-md"
+        >
+          {social.connection === "connecting" ? (
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/20 border-t-[#34d399]" />
+          ) : (
+            <span className="h-2 w-2 rounded-full bg-[#ff6b6b] shadow-[0_0_10px_rgba(255,107,107,0.55)]" />
+          )}
+          <span className="text-[12px] font-semibold text-white/80">
+            {social.connection === "connecting"
+              ? "Подключение к серверу"
+              : "Соединение с сервером потеряно"}
+          </span>
+          {social.connection === "offline" && (
+            <button
+              type="button"
+              onClick={() => void social.refresh()}
+              className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-white/10"
+            >
+              Повторить
+            </button>
+          )}
+        </div>
+      )}
       {/* Navbar (from the profile-page-development design) */}
-      <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 bg-[#141414] px-3">
+      <header className="hidden sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 bg-[#141414] px-3">
         <button
           type="button"
           onClick={() => {
@@ -721,7 +914,15 @@ export default function Launcher({
           <button
             type="button"
             className="nav-btn"
-            onClick={() => setOverlay((o) => (o === "chat" ? "none" : "chat"))}
+            onClick={() => {
+              if (overlay === "chat") {
+                setOverlay("none");
+                return;
+              }
+              chat?.closeThread();
+              setActiveThreadId(null);
+              setOverlay("chat");
+            }}
             title="Чаты"
           >
             <IconChat className="h-[18px] w-[18px]" />
@@ -757,6 +958,31 @@ export default function Launcher({
           <span className="hidden lg:inline">По коду</span>
         </button>
 
+        {premiumActive && (
+          <div
+            className="gb-prem-chip ml-1 flex h-10 shrink-0 cursor-default items-center gap-1.5 rounded-full px-3 text-xs font-extrabold ring-1"
+            title={t("premiumActive")}
+          >
+            <PremiumBadge gold size={15} title={t("premiumTitle")} />
+            <span className="hidden sm:inline">PREMIUM</span>
+          </div>
+        )}
+
+        {typeof userBalance === "number" && (
+          <div
+            className="ml-1 flex h-10 shrink-0 cursor-default items-center gap-1.5 rounded-full bg-white/5 px-3 text-xs font-bold text-white/80 ring-1 ring-white/8"
+            title="Баланс GBX Greenbloxes"
+          >
+            <img src="/GBX.svg" alt="" className="h-4 w-4" />
+            <span className="tabular-nums text-[#EEDFA2]">
+              {userBalance.toLocaleString("ru-RU")}
+            </span>
+            <span className="hidden text-[10px] font-extrabold tracking-wide text-white/40 uppercase md:inline">
+              GBX
+            </span>
+          </div>
+        )}
+
         <button
           type="button"
           onClick={() => {
@@ -783,8 +1009,7 @@ export default function Launcher({
           type="button"
           className="nav-btn relative"
           onClick={() => {
-            setOverlay((o) => (o === "notify" ? "none" : "notify"));
-            setNotes((n) => n.map((x) => ({ ...x, unread: false })));
+            toggleNotifications();
           }}
           title="Уведомления"
         >
@@ -796,7 +1021,7 @@ export default function Launcher({
       </header>
 
       {/* AccountBar */}
-      <div className="flex shrink-0 items-center gap-5 bg-[#101010] px-5 py-3">
+      <div className="hidden flex shrink-0 items-center gap-5 bg-[#101010] px-5 py-3">
         <button
           type="button"
           onClick={() => setOverlay("addFriend")}
@@ -819,7 +1044,13 @@ export default function Launcher({
           <span className="rounded-full ring-2 ring-[#1ed760] ring-offset-2 ring-offset-[#101010]">
             <UserAvatar name={profile.name} color={userColor} size={48} />
           </span>
-          <span className="max-w-16 truncate text-[11px] text-zinc-400">{profile.name}</span>
+          {isAdmin && roleLabel ? (
+            <span className="mt-0.5 rounded-full bg-[#1ed760]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#1ed760]">
+              {roleLabel}
+            </span>
+          ) : (
+            <span className="max-w-16 truncate text-[11px] text-zinc-400">{profile.name}</span>
+          )}
         </button>
         {social && social.friends.length > 0 && (
           <>
@@ -868,29 +1099,47 @@ export default function Launcher({
       </div>
 
       {/* Content */}
-      <div className="gb-scroll min-h-0 flex-1 overflow-y-auto">
+      <div className="relative z-0 min-w-0 gb-scroll min-h-0 flex-1 overflow-y-auto">
         {view === "home" && (
-          <LauncherHome
+          <DiscoverHome
             allGames={allGames}
             recents={recentGames}
             featured={featuredGame}
-            favorites={favorites}
             onlineFriends={onlineFriends}
             onPlay={playMultiplayer}
             onOpenGame={openGame}
-            onOpenFriend={openFriendCard}
-            onOpenCreator={openCreatorGames}
-            onOpenRecommendations={() => {
-              setView("recs");
+            onOpenFriend={(friend) => {
+              const entry = social?.friends.find((item) => String(item.id) === friend.id);
+              if (entry) {
+                openFriendProfile(entry, "home");
+                return;
+              }
+              openFriendCard(friend);
+            }}
+            onMessageFriend={openChatWith}
+            onJoinFriend={(friend) => {
+              if (friend.session) {
+                onJoinByCode?.(friend.session.code, friend.session.placeTitle || "GreenBlox Place");
+              }
+            }}
+            onAddFriend={() => setOverlay("addFriend")}
+            onOpenStudio={onOpenStudio}
+            userName={profile.name}
+            userColor={userColor}
+            balance={userBalance}
+            unread={unread}
+            roleLabel={roleLabel}
+            onOpenProfile={() => {
+              setView("profile");
               setOverlay("none");
             }}
-            onOpenStudio={onOpenStudio}
+            onOpenNotifications={toggleNotifications}
           />
         )}
         {view === "recs" && (
           <LibraryView
-            title="Рекомендации"
-            subtitle="Подборка игр GreenBlox — начни с того, что в тренде"
+            title={t("recommendationsTitle")}
+            subtitle={t("recommendationsSubtitle")}
             games={allGames}
             onOpenGame={openGame}
             onPlay={playMultiplayer}
@@ -898,17 +1147,33 @@ export default function Launcher({
           />
         )}
         {view === "shop" && (
-          <LibraryView
-            title="Магазин"
-            subtitle="Весь каталог GreenBlox — нажми на игру, чтобы посмотреть или запустить"
-            games={allGames}
-            onOpenGame={openGame}
-            onPlay={playMultiplayer}
-            onOpenStudio={onOpenStudio}
+          <MarketplaceView
+            myUserId={myUserId ?? null}
+            balance={userBalance}
+            avatarColors={colors}
+            onBalanceChange={(balance) => onUpdateProfile({ balance })}
+            onOpenInventory={() => setView("inventory")}
+            onPremiumChange={(status) => {
+              // Двойной канал: локальный проп (если задан) + сохранение в сессии,
+              // чтобы значок Premium в хедере обновился сразу, не ждя refresh.
+              onPremiumChange?.(status);
+              onUpdateProfile({ premium: Boolean(status?.active), premiumStatus: status });
+            }}
+          />
+        )}
+        {view === "inventory" && (
+          <AvatarEditorView
+            myUserId={myUserId ?? null}
+            balance={userBalance ?? 0}
+            avatarColors={colors ?? DEFAULT_AVATAR}
+            onColorsChange={(next) => onUpdateProfile({ colors: next })}
+            onBalanceChange={(balance) => onUpdateProfile({ balance })}
+            onToast={setToast}
+            onOpenMarketplace={() => setView("shop")}
           />
         )}
         {view === "friends" && social && (
-          <div className="mx-auto w-full max-w-[1200px] px-5 py-6 pb-20">
+          <div className="min-h-full bg-[#2A2A2A] px-[74px] pb-20 pt-[58px]">
             <SocialSection
               social={social}
               myName={userName}
@@ -947,6 +1212,12 @@ export default function Launcher({
             myName={userName}
             social={social}
             canLike={socialEnabled}
+            myBalance={userBalance}
+            onGift={handleGift}
+            onReport={handleReport}
+            onSafety={handleSafety}
+            onUnSafety={handleUnSafety}
+            onGetSafety={handleGetSafety}
             onPlayCreatorProject={playCreatorProject}
             onToggleCreatorProjectLike={toggleCreatorProjectLike}
             onBack={() => setView(friendProfileFrom)}
@@ -1009,6 +1280,7 @@ export default function Launcher({
           <SocialProfileView
             profile={profile}
             email={userEmail}
+            premium={premiumActive}
             userLevel={userLevel}
             badges={badges}
             stats={stats}
@@ -1050,51 +1322,25 @@ export default function Launcher({
           />
         )}
         {view === "settings" && (
-          <div className="mx-auto w-full max-w-4xl px-5 py-6 pb-20">
-            <SettingsView
-              profile={profile}
-              userEmail={userEmail}
-              theme={theme}
-              setTheme={setTheme}
-              density={density}
-              setDensity={setDensity}
-              volume={volume}
-              setVolume={setVolume}
-              soundFx={soundFx}
-              setSoundFx={setSoundFx}
-              notifFriends={notifFriends}
-              setNotifFriends={setNotifFriends}
-              notifGames={notifGames}
-              setNotifGames={setNotifGames}
-              quality={quality}
-              setQuality={setQuality}
-              fpsLimit={fpsLimit}
-              setFpsLimit={setFpsLimit}
-              displayMode={displayMode}
-              setDisplayMode={setDisplayMode}
-              hardwareAccel={hardwareAccel}
-              setHardwareAccel={setHardwareAccel}
-              privacyPrivacy={privacyPrivacy}
-              setPrivacyPrivacy={setPrivacyPrivacy}
-              showActivity={showActivity}
-              setShowActivity={setShowActivity}
-              activeTab={settingsTab}
-              setActiveTab={setSettingsTab}
-              onSaveProfile={saveProfileChanges}
-              onClearData={() => {
-                if (confirm("Очистить статистику и сохранённые данные?")) {
-                  localStorage.clear();
-                  window.location.reload();
-                }
-              }}
-              onLogout={onLogout}
-            />
-          </div>
+          <SettingsShell
+            activeTab={settingsTab}
+            onTabChange={setSettingsTab}
+            profile={profile}
+            userEmail={userEmail}
+            onSaveProfile={saveProfileChanges}
+            onClearData={() => {
+              if (confirm("Очистить статистику и сохранённые данные?")) {
+                localStorage.clear();
+                window.location.reload();
+              }
+            }}
+            onLogout={onLogout}
+          />
         )}
       </div>
 
       {/* Overlays */}
-      {(overlay === "notify" || overlay === "chat" || overlay === "friendProfile" || overlay === "joinCode") && (
+      {(overlay === "friendProfile" || overlay === "joinCode") && (
         <button
           type="button"
           aria-label="Закрыть"
@@ -1104,29 +1350,47 @@ export default function Launcher({
       )}
 
       {overlay === "notify" && (
-        <aside className="animate-fade-in absolute top-16 right-3 z-30 w-[360px] max-w-[calc(100vw-24px)] rounded-2xl glass-panel p-3 shadow-2xl">
-          <div className="mb-2 flex items-center justify-between px-1">
-            <h3 className="text-[15px] font-bold">Уведомления</h3>
-            {notes.length > 0 && (
+        <aside className="gb-flyout animate-fade-in absolute top-[74px] right-5 z-30 w-[380px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[18px] glass-panel p-3 shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+          <div className="mb-3 flex items-center justify-between px-1">
+            <h3 className="text-[16px] font-bold text-white">{t("notifications")}</h3>
+            {(notes.length > 0 || (notifications?.notifications.length ?? 0) > 0) && (
               <button
                 type="button"
-                className="text-[12px] font-semibold text-[#1ed760]"
-                onClick={() => setNotes([])}
+                className="rounded-full bg-white/6 px-3 py-1.5 text-[12px] font-semibold text-[#00B06F] transition hover:bg-[#00B06F]/15"
+                onClick={() => {
+                  setNotes([]);
+                  notifications?.markAllRead();
+                }}
               >
-                Очистить
+                {t("clearNotifications")}
               </button>
             )}
           </div>
-          {notes.length === 0 ? (
-            <div className="px-2 py-10 text-center text-[13px] text-zinc-500">Нет уведомлений</div>
+          {notes.length === 0 && (notifications?.notifications.length ?? 0) === 0 ? (
+            <div className="px-2 py-12 text-center text-[13px] text-white/35">{t("noNotifications")}</div>
           ) : (
             <div className="gb-scroll max-h-[60vh] space-y-1.5 overflow-y-auto">
+              {notifications?.notifications.map((n) => (
+                <div key={n.id} className="flex gap-3 rounded-[14px] border border-white/8 bg-[#242424]/80 px-3 py-2.5 transition hover:bg-[#2B2B2B]">
+                  <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] ${notifIconBg(n.type)}`}>
+                    {notifIcon(n.type)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="truncate text-[13px] font-semibold">{n.title}</p>
+                      {!n.read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#00B06F]" />}
+                    </div>
+                    <p className="text-[12px] text-white/45">{n.text}</p>
+                    <p className="mt-0.5 text-[11px] text-white/30">{timeAgo(new Date(n.createdAt).getTime())}</p>
+                  </div>
+                </div>
+              ))}
               {notes.map((n) => (
-                <div key={n.id} className="flex gap-3 rounded-xl bg-white/3 px-3 py-2.5">
+                <div key={n.id} className="flex gap-3 rounded-[14px] border border-white/8 bg-[#242424]/80 px-3 py-2.5 transition hover:bg-[#2B2B2B]">
                   <div
-                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] ${
                       n.type === "friend"
-                        ? "bg-[#1ed760]/15 text-[#1ed760]"
+                        ? "bg-[#00B06F]/15 text-[#00B06F]"
                         : n.type === "game"
                           ? "bg-blue-500/15 text-blue-300"
                           : "bg-amber-500/15 text-amber-300"
@@ -1142,8 +1406,8 @@ export default function Launcher({
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-semibold">{n.title}</p>
-                    <p className="text-[12px] text-zinc-500">{n.text}</p>
-                    <p className="mt-0.5 text-[11px] text-zinc-600">{n.time}</p>
+                    <p className="text-[12px] text-white/45">{n.text}</p>
+                    <p className="mt-0.5 text-[11px] text-white/30">{n.time}</p>
                   </div>
                 </div>
               ))}
@@ -1153,10 +1417,15 @@ export default function Launcher({
       )}
 
       {overlay === "chat" && chat && myUserId != null && (
-        <OnlineChat chat={chat} myUserId={myUserId} onClose={() => setOverlay("none")} />
+        <OnlineChat
+          chat={chat}
+          myUserId={myUserId}
+          onClose={() => setOverlay("none")}
+          onJoinByCode={onJoinByCode}
+        />
       )}
       {overlay === "chat" && (!chat || myUserId == null) && (
-        <aside className="animate-scale-in absolute right-4 bottom-4 z-30 flex h-[520px] w-[440px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-96px)] overflow-hidden rounded-2xl glass-panel shadow-2xl">
+        <aside className="gb-flyout animate-scale-in absolute right-4 bottom-4 z-30 flex h-[520px] w-[440px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-96px)] overflow-hidden rounded-2xl glass-panel shadow-2xl">
           <div className="flex w-[40%] flex-col border-r border-white/6 p-2">
             <div className="px-2 pb-2 pt-1 text-[13px] font-bold">Сообщения</div>
             <div className="gb-scroll flex-1 overflow-y-auto">
@@ -1341,7 +1610,7 @@ export default function Launcher({
                 />
                 <div className="min-w-0">
                   <div className="truncate text-[18px] font-bold">{viewingFriend.name}</div>
-                  <div className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-[#888]">
+                  <div className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-white/45">
                     <span
                       className="h-2 w-2 rounded-full"
                       style={{
@@ -1357,7 +1626,7 @@ export default function Launcher({
                     />
                     {statusLabel(viewingFriend.status)}
                   </div>
-                  <div className="mt-1 truncate text-[12px] text-[#2ae06c]">
+                  <div className="mt-1 truncate text-[12px] text-[#00B06F]">
                     {friendStatusText(viewingFriend)}
                   </div>
                 </div>
@@ -1381,7 +1650,7 @@ export default function Launcher({
                   setViewingFriend(null);
                   openSocialChat(friend.id, friend.name, friend.avatarColor);
                 }}
-                className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#1ed760] px-4 text-[13px] font-extrabold text-[#05210e] transition hover:bg-[#2ae06c]"
+                className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#00B06F] px-4 text-[13px] font-extrabold text-white transition hover:bg-[#00A265]"
               >
                 <IconChat className="h-4 w-4" />
                 Написать сообщение
@@ -1528,7 +1797,7 @@ export default function Launcher({
                   }
                   openChatWith(friend);
                 }}
-                className="gb-action-btn gb-primary flex-1 py-2.5 text-[13px]"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#00B06F] py-2.5 text-[13px] font-extrabold text-white transition hover:bg-[#00A265]"
               >
                 Написать
               </button>
@@ -1607,6 +1876,36 @@ function GameModal({
   onPlay: () => void;
   onFav: () => void;
 }) {
+  const [reviews, setReviews] = useState<{ average: number; count: number; reviews: Array<{ id: number; rating: number; comment: string; user: { name: string } | null }> }>({
+    average: 0,
+    count: 0,
+    reviews: [],
+  });
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const projectId = game.id.startsWith("studio-") ? Number(game.id.slice("studio-".length)) : NaN;
+
+  useEffect(() => {
+    if (!Number.isInteger(projectId) || projectId <= 0) return;
+    socialApi.getProjectReviews(projectId).then(setReviews).catch(() => undefined);
+  }, [projectId]);
+
+  const submitReview = async () => {
+    if (!Number.isInteger(projectId) || projectId <= 0) return;
+    setReviewBusy(true);
+    try {
+      await socialApi.submitProjectReview(projectId, rating, comment);
+      const next = await socialApi.getProjectReviews(projectId);
+      setReviews(next);
+      setComment("");
+    } catch (err: any) {
+      // Состояние ошибки показывается родительским toast не здесь.
+    } finally {
+      setReviewBusy(false);
+    }
+  };
+
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
       <div
@@ -1640,6 +1939,59 @@ function GameModal({
             {stat?.last && <span>играл(а) {timeAgo(stat.last)}</span>}
           </div>
           <p className="mt-4 text-sm leading-relaxed text-zinc-300">{game.description}</p>
+          {Number.isInteger(projectId) && projectId > 0 && (
+            <div className="mt-5 rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-extrabold text-white">Рейтинг мира</div>
+                  <div className="mt-1 text-[12px] text-zinc-400">{reviews.average.toFixed(1)} из 5 · {reviews.count} отзывов</div>
+                </div>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setRating(value)}
+                      className={value <= rating ? "text-yellow-300" : "text-zinc-600"}
+                      title={`Оценка ${value}`}
+                    >
+                      ★
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <input
+                  value={comment}
+                  onChange={(event) => setComment(event.target.value)}
+                  maxLength={500}
+                  placeholder="Комментарий об этом мире..."
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-white/8 bg-[#111] px-3 text-[12px] text-white outline-none placeholder:text-zinc-600"
+                />
+                <button
+                  type="button"
+                  disabled={reviewBusy}
+                  onClick={() => void submitReview()}
+                  className="rounded-xl bg-white/10 px-4 text-[12px] font-bold text-white hover:bg-white/15 disabled:opacity-40"
+                >
+                  Оценить
+                </button>
+              </div>
+              {reviews.reviews.length > 0 && (
+                <div className="mt-3 max-h-28 space-y-2 overflow-y-auto">
+                  {reviews.reviews.slice(0, 5).map((review) => (
+                    <div key={review.id} className="rounded-xl bg-black/20 px-3 py-2">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <b className="text-zinc-300">{review.user?.name ?? "Игрок"}</b>
+                        <span className="text-yellow-300">{"★".repeat(review.rating)}</span>
+                      </div>
+                      {review.comment && <p className="mt-1 text-[11px] leading-4 text-zinc-500">{review.comment}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
               type="button"

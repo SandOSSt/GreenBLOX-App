@@ -256,6 +256,78 @@ export const IconChevronLeft = (p: IconProps) => (
   </svg>
 );
 
+/** Глобус — раздел «Язык» и выбор региона. */
+export const IconGlobe = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17" />
+    <path d="M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5S14.3 18.1 12 20.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z" />
+  </svg>
+);
+
+/** Стрелка вниз в лоток — экспорт настроек. */
+export const IconDownload = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 3.5v11" />
+    <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+    <path d="M4.5 20.5h15" />
+  </svg>
+);
+
+/** Стрелка вверх из лотка — импорт настроек. */
+export const IconUpload = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 20.5v-11" />
+    <path d="m7.5 13.5 4.5-4.5 4.5 4.5" />
+    <path d="M4.5 3.5h15" />
+  </svg>
+);
+
+/** Круговая стрелка — сброс к значениям по умолчанию. */
+export const IconRefresh = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M20 12a8 8 0 1 1-2.6-5.9" />
+    <path d="M20.5 3.5V9H15" />
+  </svg>
+);
+
+/** Корзина — очистка данных и кэша. */
+export const IconTrash = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4.5 6.5h15" />
+    <path d="M9.5 6.5V4.8A1.3 1.3 0 0 1 10.8 3.5h2.4a1.3 1.3 0 0 1 1.3 1.3v1.7" />
+    <path d="M6.5 6.5l.9 12.2A2 2 0 0 0 9.4 20.5h5.2a2 2 0 0 0 2-1.8l.9-12.2" />
+    <path d="M10.5 10v6.5M13.5 10v6.5" />
+  </svg>
+);
+
+/** Терминал — инструменты разработчика. */
+export const IconTerminal = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+    <path d="m7.5 10 2.5 2.2-2.5 2.2" />
+    <path d="M12.5 14.5h4" />
+  </svg>
+);
+
+/** Глаз — видимость профиля и приватность. */
+export const IconEye = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </svg>
+);
+
+/** Сетевой узел — переключение сервера (десктоп-клиент). */
+export const IconServer = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="4" width="17" height="6" rx="2" />
+    <rect x="3.5" y="14" width="17" height="6" rx="2" />
+    <path d="M7 7h.01M7 17h.01" />
+    <path d="M11 7h6M11 17h6" />
+  </svg>
+);
+
 export function LogoMark({ className = "" }: { className?: string }) {
   return (
     <div

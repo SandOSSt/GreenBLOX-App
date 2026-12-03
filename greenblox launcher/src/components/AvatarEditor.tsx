@@ -4,30 +4,31 @@
 
 import { useState } from "react";
 import type { AvatarColors } from "../game/Avatar";
+import { useGameText } from "../i18n/game";
 
-const AVATAR_PARTS: { key: keyof AvatarColors; label: string }[] = [
-  { key: "head", label: "Голова" },
-  { key: "torso", label: "Торс" },
-  { key: "shirt", label: "Рубашка" },
-  { key: "leftArm", label: "Л. рука" },
-  { key: "rightArm", label: "П. рука" },
-  { key: "leftLeg", label: "Л. нога" },
-  { key: "rightLeg", label: "П. нога" },
+const AVATAR_PARTS: { key: keyof AvatarColors; textKey: "partHead" | "partTorso" | "partShirt" | "partLeftArm" | "partRightArm" | "partLeftLeg" | "partRightLeg" }[] = [
+  { key: "head", textKey: "partHead" },
+  { key: "torso", textKey: "partTorso" },
+  { key: "shirt", textKey: "partShirt" },
+  { key: "leftArm", textKey: "partLeftArm" },
+  { key: "rightArm", textKey: "partRightArm" },
+  { key: "leftLeg", textKey: "partLeftLeg" },
+  { key: "rightLeg", textKey: "partRightLeg" },
 ];
 
-const PALETTE: { name: string; hex: number }[] = [
-  { name: "Ярко-красный", hex: 0xc4281c },
-  { name: "Ярко-синий", hex: 0x0a52a0 },
-  { name: "Ярко-жёлтый", hex: 0xf5cd30 },
-  { name: "Ярко-зелёный", hex: 0x4b974b },
-  { name: "Оранжевый", hex: 0xd87c3b },
-  { name: "Фиолетовый", hex: 0x6b327c },
-  { name: "Лайм", hex: 0xa1c823 },
-  { name: "Бирюза", hex: 0x12a89d },
-  { name: "Розовый", hex: 0xe8a1c4 },
-  { name: "Белый", hex: 0xf2f3f3 },
-  { name: "Серый", hex: 0xa3a2a5 },
-  { name: "Чёрный", hex: 0x1b2a35 },
+const PALETTE: { textKey: "colorRed" | "colorBlue" | "colorYellow" | "colorGreen" | "colorOrange" | "colorPurple" | "colorLime" | "colorTurquoise" | "colorPink" | "colorWhite" | "colorGray" | "colorBlack"; hex: number }[] = [
+  { textKey: "colorRed", hex: 0xc4281c },
+  { textKey: "colorBlue", hex: 0x0a52a0 },
+  { textKey: "colorYellow", hex: 0xf5cd30 },
+  { textKey: "colorGreen", hex: 0x4b974b },
+  { textKey: "colorOrange", hex: 0xd87c3b },
+  { textKey: "colorPurple", hex: 0x6b327c },
+  { textKey: "colorLime", hex: 0xa1c823 },
+  { textKey: "colorTurquoise", hex: 0x12a89d },
+  { textKey: "colorPink", hex: 0xe8a1c4 },
+  { textKey: "colorWhite", hex: 0xf2f3f3 },
+  { textKey: "colorGray", hex: 0xa3a2a5 },
+  { textKey: "colorBlack", hex: 0x1b2a35 },
 ];
 
 function hex(n: number) {
@@ -41,6 +42,7 @@ export function AvatarEditor({
   colors: AvatarColors;
   onChange: (c: AvatarColors) => void;
 }) {
+  const text = useGameText();
   const [selected, setSelected] = useState<keyof AvatarColors>("torso");
 
   return (
@@ -58,7 +60,7 @@ export function AvatarEditor({
             }`}
           >
             <span className="h-2.5 w-2.5 rounded" style={{ background: hex(colors[part.key]) }} />
-            {part.label}
+            {text(part.textKey)}
           </button>
         ))}
       </div>
@@ -68,7 +70,8 @@ export function AvatarEditor({
           <button
             key={c.hex}
             type="button"
-            title={c.name}
+            title={text(c.textKey)}
+            aria-label={text(c.textKey)}
             onClick={() => onChange({ ...colors, [selected]: c.hex })}
             className={`aspect-square rounded-2xl border-2 transition-all hover:scale-105 ${
               colors[selected] === c.hex ? "border-white ring-2 ring-[#1ed760]/40" : "border-white/5"

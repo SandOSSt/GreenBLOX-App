@@ -95,9 +95,16 @@ export function useChat(enabled: boolean): ChatState {
     async (text: string) => {
       const peerId = activePeerRef.current;
       if (!peerId) return;
-      await socialApi.sendChatMessage(peerId, text);
-      await reloadActive();
-      refresh();
+      try {
+        await socialApi.sendChatMessage(peerId, text);
+        setError(null);
+        await reloadActive();
+        await refresh();
+      } catch (err: any) {
+        const message = err?.message ?? "Не удалось отправить сообщение";
+        setError(message);
+        throw err;
+      }
     },
     [reloadActive, refresh]
   );

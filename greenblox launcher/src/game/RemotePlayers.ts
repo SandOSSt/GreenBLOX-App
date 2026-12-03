@@ -1,6 +1,7 @@
 import * as THREE from "three";
-import { Avatar, avatarColorsFromHex, hexToNumber } from "./Avatar";
-import type { RemotePlayer } from "../social/api";
+import { Avatar, avatarColorsFromHex, hexToNumber, type AvatarColors } from "./Avatar";
+import { applyAvatarItems, disposeTree, type AvatarItemInput } from "./catalogRender";
+import { socialApi, type CatalogItem, type RemotePlayer } from "../social/api";
 
 interface RemoteAvatar {
   userId: number;
@@ -22,6 +23,27 @@ interface RemoteAvatar {
   lastUpdate: number;
   /** Last applied custom colors (to re-apply only when they change). */
   lastColorsKey: string;
+  /** Worn catalog item meshes rendered on this remote avatar. */
+  itemMeshes: THREE.Object3D[];
+  /** Cancels a pending async imported-model item apply. */
+  itemApplyCancel: (() => void) | null;
+  /** Last applied items key (to re-apply only when it changes). */
+  lastItemsKey: string;
+}
+
+/** Typical remote look when no custom avatar colors are set — same fallback
+ *  the RemoteAvatar constructor uses (yellow head/arms, accent torso/shirt). */
+function defaultRemoteColors(accentHex: string): AvatarColors {
+  const torso = hexToNumber(accentHex);
+  return {
+    head: 0xf5cd30,
+    torso,
+    leftArm: 0xf5cd30,
+    rightArm: 0xf5cd30,
+    leftLeg: 0x4b6b3b,
+    rightLeg: 0x4b6b3b,
+    shirt: torso,
+  };
 }
 
 /**
@@ -33,6 +55,11 @@ interface RemoteAvatar {
 export class RemotePlayers {
   private scene: THREE.Scene;
   private map = new Map<number, RemoteAvatar>();
+
+  /** Двигался ли хоть один удалённый аватар в последнем `step()`.
+   *  Движок читает это ПОСЛЕ вызова step(), чтобы решить, надо ли
+   *  перерисовать теневую карту. Сбрасывается в начале каждого step(). */
+  moved = false;
 
   constructor(scene: THREE.Scene) {
     this.scene = scene;
@@ -79,6 +106,7 @@ export class RemotePlayers {
       existing.grounded = player.grounded ?? existing.grounded;
       existing.lastUpdate = Date.now();
       this.applyColors(existing, player);
+      this.applyItems(existing, player);
       return existing;
     }
 
@@ -122,9 +150,13 @@ export class RemotePlayers {
       grounded: player.grounded ?? true,
       lastUpdate: Date.now(),
       lastColorsKey: "",
+      itemMeshes: [],
+      itemApplyCancel: null,
+      lastItemsKey: "",
     };
     // Immediately apply the remote player's custom look (fallback to defaults).
     this.applyColors(entry, player);
+    this.applyItems(entry, player);
     this.map.set(player.userId, entry);
     return entry;
   }
@@ -147,6 +179,116 @@ export class RemotePlayers {
     entry.avatar.setColors(colors);
   }
 
+  /** Cache of full catalog items (including heavy model payloads) fetched via
+   *  /api/catalog?id=N — so an imported FBX/GLB model is requested once and
+   *  re-used for every remote avatar wearing it. */
+  private static itemCache = new Map<number, CatalogItem>();
+  /** In-flight re-fetches by item id, deduped so N avatars wearing the same
+   *  item don't fire N parallel GET /api/catalog?id=N requests. */
+  private static itemFetchInFlight = new Map<number, Promise<CatalogItem | null>>();
+
+  /** Fetch a full catalog item (with model data) once and cache it. */
+  private static getFullItem(itemId: number): Promise<CatalogItem | null> {
+    const cached = RemotePlayers.itemCache.get(itemId);
+    if (cached) return Promise.resolve(cached);
+    const inFlight = RemotePlayers.itemFetchInFlight.get(itemId);
+    if (inFlight) return inFlight;
+    const p = socialApi
+      .getCatalogItem(itemId)
+      .then((item) => {
+        if (item) RemotePlayers.itemCache.set(itemId, item);
+        RemotePlayers.itemFetchInFlight.delete(itemId);
+        return item;
+      })
+      .catch(() => {
+        RemotePlayers.itemFetchInFlight.delete(itemId);
+        return null;
+      });
+    RemotePlayers.itemFetchInFlight.set(itemId, p);
+    return p;
+  }
+
+  /** Remove + dispose the previously-applied item meshes on an avatar. */
+  private clearItemMeshes(entry: RemoteAvatar): void {
+    for (const mesh of entry.itemMeshes) {
+      mesh.parent?.remove(mesh);
+      disposeTree(mesh);
+    }
+    entry.itemMeshes = [];
+  }
+
+  /** Apply (or refresh) a remote player's worn catalog items (hat/face/shirt/
+   *  pants/accessory/gear). Re-applies ONLY when the `equippedKey` signature
+   *  changes — the 20 Hz roster carries the items every tick, so without a key
+   *  we'd rebuild meshes 20×/sec. Body colors are reset to the wearer's palette
+   *  first (applyAvatarItems is the single source of truth), then items layer on
+   *  top, keeping the remote avatar identical to what the wearer sees.
+   *
+   *  Imported models (FBX/GLB/OBJ) are stripped from the sync payload to keep
+   *  the 50 ms roster light — the remote client only receives `itemId`. When an
+   *  item references a catalog id but carries no model payload, we fetch the
+   *  full item via /api/catalog?id=N (once, cached), merge the model data back
+   *  in, and re-apply so the real model renders instead of a procedural box. */
+  private applyItems(entry: RemoteAvatar, player: RemotePlayer): void {
+    type RemoteItem = AvatarItemInput & { itemId?: number };
+    const items = (player.equippedItems ?? []) as RemoteItem[];
+    const key = player.equippedKey ?? "";
+    if (key === entry.lastItemsKey) return;
+    entry.lastItemsKey = key;
+
+    // Cancel a pending async imported-model apply from the previous item set.
+    entry.itemApplyCancel?.();
+    entry.itemApplyCancel = null;
+    this.clearItemMeshes(entry);
+
+    // Reset the body to the base palette + apply the worn items.
+    const base = avatarColorsFromHex(player.avatarColors) ?? defaultRemoteColors(player.avatarColor);
+
+    // Items that have an id but arrived WITHOUT the heavy model payload (base64
+    // model data is stripped before sync) — these need a full re-fetch so an
+    // imported FBX/GLB actually shows on the remote avatar.
+    const needModel = items.filter(
+      (i) => typeof i.itemId === "number" && !(i.data?.modelFormat && i.data?.modelData)
+    );
+
+    if (needModel.length === 0) {
+      const result = applyAvatarItems(entry.avatar, items, base);
+      entry.itemMeshes = result.meshes;
+      entry.itemApplyCancel = result.cancel;
+      return;
+    }
+
+    // Apply the lightweight (procedural/colored) look immediately so the remote
+    // avatar is never invisible, then upgrade once the model data resolves.
+    const first = applyAvatarItems(entry.avatar, items, base);
+    entry.itemMeshes = first.meshes;
+    entry.itemApplyCancel = first.cancel;
+
+    let cancelled = false;
+    entry.itemApplyCancel = () => {
+      cancelled = true;
+      first.cancel();
+    };
+
+    Promise.all(needModel.map((i) => RemotePlayers.getFullItem(i.itemId!)))
+      .then(() => {
+        if (cancelled) return;
+        // Merge the fetched model payloads back into the item data.
+        const enriched = items.map((i) => {
+          if (typeof i.itemId !== "number") return i;
+          const full = RemotePlayers.itemCache.get(i.itemId);
+          if (!full) return i;
+          return { type: i.type, data: { ...(i.data ?? {}), ...(full.data ?? {}) } };
+        }) as AvatarItemInput[];
+        const result = applyAvatarItems(entry.avatar, enriched, base);
+        entry.itemMeshes = result.meshes;
+        entry.itemApplyCancel = result.cancel;
+      })
+      .catch(() => {
+        // If the fetch fails, keep the procedural fallback already applied.
+      });
+  }
+
   /** Reconcile against the latest server snapshot: add/update/remove avatars. */
   update(players: RemotePlayer[]): void {
     const seen = new Set<number>();
@@ -164,6 +306,17 @@ export class RemotePlayers {
     if (!entry) return;
     this.scene.remove(entry.avatar.group);
     this.scene.remove(entry.nameSprite);
+
+    // Cancel any pending imported-model apply and dispose the worn item meshes
+    // (hats/accessories/gear parented under body parts) so join/leave cycles
+    // don't leak GPU resources.
+    entry.itemApplyCancel?.();
+    entry.itemApplyCancel = null;
+    for (const mesh of entry.itemMeshes) {
+      mesh.parent?.remove(mesh);
+      disposeTree(mesh);
+    }
+    entry.itemMeshes = [];
 
     // Single-dispose sets (same pattern as RobloxEngine.dispose): geometries,
     // materials and textures are freed exactly once even if several meshes
@@ -213,6 +366,7 @@ export class RemotePlayers {
   /** Smoothly move every remote avatar toward its target; idle bob animation. */
   step(dt: number): void {
     const nowMs = performance.now();
+    this.moved = false;
     for (const entry of this.map.values()) {
       // Truly constant-speed interpolation: the avatar's rendered position is a
       // LINEAR function of wall-clock time between the snapshot start and the
@@ -251,6 +405,9 @@ export class RemotePlayers {
 
       const speed = entry.currentPos.distanceTo(entry.lastPosition) / Math.max(dt, 0.001);
       avatar.animate(Math.min(1, speed / 16), dt, entry.grounded);
+      // Признак «этот аватар сдвинулся» — движок по нему решает, обновлять ли
+      // теневую карту. Считается ДО копирования позиции (порядок важен).
+      if (entry.currentPos.distanceToSquared(entry.lastPosition) > 1e-6) this.moved = true;
       entry.lastPosition.copy(entry.currentPos);
     }
   }

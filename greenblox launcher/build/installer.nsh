@@ -1,0 +1,7 @@
+!define MUI_BGCOLOR "08100B"
+!define MUI_TEXTCOLOR "F2FFF5"
+!define MUI_INSTFILESPAGE_COLORS "08100B F2FFF5"
+!define MUI_WELCOMEPAGE_TITLE "Добро пожаловать в GreenBlox"
+!define MUI_WELCOMEPAGE_TEXT "Установите настольный клиент GreenBlox, чтобы играть и создавать собственные миры."
+!define MUI_FINISHPAGE_TITLE "GreenBlox готов к запуску"
+!define MUI_FINISHPAGE_TEXT "Установка завершена. Нажмите «Готово», чтобы открыть GreenBlox."

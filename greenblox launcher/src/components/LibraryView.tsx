@@ -2,8 +2,10 @@ import { useMemo, useState } from "react";
 import type { Game } from "../data";
 import { IconPlus } from "./Icons";
 import GameCard from "./GameCard";
+import { useLanguage } from "../i18n";
 
 const CATEGORIES = ["Все", "RP", "Obby", "Шутер", "Хоррор", "Симулятор", "Приключения", "PvP", "Гонки"];
+const CATEGORY_LABELS = ["all", "RP", "Obby", "Shooter", "Horror", "Simulator", "Adventure", "PvP", "Racing"] as const;
 
 type Props = {
   title: string;
@@ -26,6 +28,7 @@ export default function LibraryView({
   onPlay,
   onOpenStudio,
 }: Props) {
+  const { language, t } = useLanguage();
   const [category, setCategory] = useState("Все");
 
   const filtered = useMemo(
@@ -41,7 +44,7 @@ export default function LibraryView({
       </div>
 
       <div className="no-scrollbar -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 pb-1">
-        {CATEGORIES.map((c) => (
+        {CATEGORIES.map((c, index) => (
           <button
             key={c}
             type="button"
@@ -52,14 +55,14 @@ export default function LibraryView({
                 : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
             }`}
           >
-            {c}
+            {index === 0 ? t("all") : language === "en" ? CATEGORY_LABELS[index] : c}
           </button>
         ))}
       </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/10 bg-[#141414] py-16 text-center text-[13px] text-zinc-500">
-          В этой категории пока пусто
+          {t("noCategoryGames")}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">

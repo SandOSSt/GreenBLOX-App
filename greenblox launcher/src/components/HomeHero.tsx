@@ -18,9 +18,10 @@ export default function HomeHero({ game, onPlay }: Props) {
         alt={game.title}
         className="h-[240px] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 sm:h-[300px]"
       />
+      <div className="glass-glare z-[1]" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-      <div className="absolute inset-0 flex flex-col justify-center px-6 sm:px-10">
+      <div className="absolute inset-0 z-[2] flex flex-col justify-center px-6 sm:px-10">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-[#1ed760] px-3 py-1 text-[10.5px] font-black uppercase tracking-[0.14em] text-[#05210e]">
             Стоит попробовать

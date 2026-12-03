@@ -2,7 +2,7 @@ import { cn } from "../utils/cn";
 import { statusColor } from "../social/useSocial";
 import { IconHammer, IconGamepad } from "./Icons";
 
-type Size = "xs" | "sm" | "md" | "lg" | "xl" | "hero";
+type Size = "xs" | "sm" | "md" | "lg" | "xl" | "profile" | "hero";
 
 const sizes: Record<Size, number> = {
   xs: 32,
@@ -10,6 +10,7 @@ const sizes: Record<Size, number> = {
   md: 48,
   lg: 64,
   xl: 96,
+  profile: 176,
   hero: 256,
 };
 
@@ -19,6 +20,7 @@ const textSizes: Record<Size, number> = {
   md: 19,
   lg: 26,
   xl: 38,
+  profile: 70,
   hero: 96,
 };
 
@@ -53,14 +55,14 @@ export function Avatar({
   const withStatusBadge = status === "in_studio" || status === "in_game";
   const dotColor = status && status !== "offline" ? statusColor(status) : online ? "#1ed760" : "#52525b";
   const dotSizeCls =
-    size === "xs" || size === "sm" ? "h-2.5 w-2.5" : size === "lg" || size === "xl" ? "h-4 w-4" : "h-3.5 w-3.5";
+    size === "xs" || size === "sm" ? "h-2.5 w-2.5" : size === "lg" || size === "xl" ? "h-4 w-4" : size === "profile" ? "h-5 w-5" : "h-3.5 w-3.5";
   const iconSizeCls =
     size === "xs" || size === "sm" ? "h-[68%] w-[68%]" : size === "lg" || size === "xl" ? "h-[72%] w-[72%]" : "h-[70%] w-[70%]";
 
   return (
     <div className={cn("relative inline-block shrink-0", className)}>
       <span
-        className="flex items-center justify-center overflow-hidden rounded-full font-extrabold text-white"
+        className="gb-avatar-content flex items-center justify-center overflow-hidden rounded-full font-extrabold text-white"
         style={{
           width: px,
           height: px,
@@ -87,7 +89,6 @@ export function Avatar({
           )}
           style={{
             background: dotColor,
-            boxShadow: online || (status && status !== "offline") ? `0 0 8px ${dotColor}` : "none",
           }}
         >
           {/* Статус-бейдж как в Roblox: строитель — синий молоток, игрок — геймпад. */}

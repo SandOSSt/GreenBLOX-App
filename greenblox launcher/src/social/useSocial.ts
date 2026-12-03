@@ -7,6 +7,7 @@ export interface SocialState {
   outgoing: FriendRequestEntry[];
   loading: boolean;
   error: string | null;
+  connection: "connecting" | "connected" | "offline";
   refresh: () => Promise<void>;
   sendRequest: (userId: number) => Promise<void>;
   acceptRequest: (requestId: number) => Promise<void>;
@@ -33,6 +34,7 @@ export function useSocial(enabled: boolean, inGame = false): SocialState {
   const [outgoing, setOutgoing] = useState<FriendRequestEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [connection, setConnection] = useState<"connecting" | "connected" | "offline">("connecting");
   const [version, setVersion] = useState(0);
 
   const refresh = useCallback(async () => {
@@ -43,8 +45,10 @@ export function useSocial(enabled: boolean, inGame = false): SocialState {
       setIncoming(data.incoming);
       setOutgoing(data.outgoing);
       setError(null);
+      setConnection("connected");
     } catch (err: any) {
       setError(err?.message ?? "Не удалось загрузить друзей");
+      setConnection("offline");
     } finally {
       setLoading(false);
     }
@@ -106,6 +110,7 @@ export function useSocial(enabled: boolean, inGame = false): SocialState {
     outgoing,
     loading,
     error,
+    connection,
     refresh,
     sendRequest,
     acceptRequest,

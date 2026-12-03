@@ -3,6 +3,8 @@ import type { Game } from "../data";
 import { Avatar } from "./Avatar";
 import { IconChevronRight, IconHeart, IconPlay, IconUsers } from "./Icons";
 import GameCard from "./GameCard";
+import EventCard from "./EventCard";
+import type { GreenbloxEvent } from "../social/api";
 
 const CATEGORIES = ["Все", "RP", "Obby", "Шутер", "Хоррор", "Симулятор", "Приключения", "PvP", "Гонки"];
 
@@ -18,6 +20,8 @@ type Props = {
   onOpenCreator: (creator: { name: string; games: Game[] }) => void;
   onOpenRecommendations?: () => void;
   onOpenStudio?: () => void;
+  /** События, запущенные в админ-панели — боковая карточка сбоку на главной. */
+  events?: GreenbloxEvent[];
 };
 
 function sortByPlayers(list: Game[]): Game[] {
@@ -40,6 +44,7 @@ export default function LauncherHome({
   onOpenCreator,
   onOpenRecommendations,
   onOpenStudio,
+  events = [],
 }: Props) {
   const [category, setCategory] = useState("Все");
 
@@ -80,7 +85,9 @@ export default function LauncherHome({
   }, [allGames]);
 
   return (
-    <div className="anim-fade-up mx-auto max-w-[1240px] px-5 py-5 pb-20">
+    <div className="relative w-full px-5 py-5 pb-20">
+      <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-5 min-[1560px]:max-w-[1560px] min-[1560px]:flex-row">
+        <div className="anim-fade-up w-full min-w-0 max-w-[1240px]">
       {/* Hero */}
       <section className="relative mb-7 overflow-hidden rounded-3xl border border-white/8">
         <img src={featured.image} alt="" className="h-[300px] w-full object-cover md:h-[380px]" />
@@ -304,6 +311,15 @@ export default function LauncherHome({
           </button>
         </section>
       )}
+        </div>
+        {events.length > 0 && (
+          <aside className="w-full shrink-0 min-[1560px]:sticky min-[1560px]:top-4 min-[1560px]:w-[300px]">
+            <div className="gb-scroll max-h-[calc(100vh-160px)] overflow-y-auto">
+              <EventCard events={events} />
+            </div>
+          </aside>
+        )}
+      </div>
     </div>
   );
 }

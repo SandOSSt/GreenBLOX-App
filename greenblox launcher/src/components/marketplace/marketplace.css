@@ -1,0 +1,1143 @@
+/* Marketplace styles — ported from the "greenblocks-marketplace" concept.
+   Everything is scoped under .gbm-root. Colors are driven by the launcher's
+   theme tokens (--gb-* set on <html> by applyAppearance), so the store follows
+   the theme picked in Settings (dark, light, cyberpunk, …) instead of being
+   locked to a single hardcoded palette. */
+
+.gbm-root {
+  --gbm-text: var(--gb-dim);
+  --gbm-text-strong: var(--gb-ink);
+  --gbm-muted: var(--gb-faint);
+  --gbm-link: var(--gb-accent);
+  --gbm-border: var(--gb-line);
+  --gbm-border-2: var(--gb-line-2);
+  --gbm-hover: var(--gb-raise);
+  --gbm-hover-2: var(--gb-raise-2);
+  --gbm-buy: var(--gb-accent);
+  --gbm-gb: var(--gb-accent);
+  --gbm-font: "Builder Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  position: relative;
+  min-height: 100%;
+  background: var(--gb-void);
+  color: var(--gbm-text);
+  font-family: var(--gbm-font);
+}
+
+.gbm-root * {
+  box-sizing: border-box;
+}
+
+.gbm-root a {
+  color: var(--gbm-link);
+  text-decoration: none;
+}
+
+.gbm-root button {
+  font-family: inherit;
+}
+
+.gbm-hide {
+  display: none !important;
+}
+
+/* ── Marketplace header ─────────────────────────────────────────────────── */
+.gbm-page {
+  padding: 16px 28px 40px;
+  max-width: none;
+}
+
+.gbm-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.gbm-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--gbm-text-strong);
+  margin-right: auto;
+}
+
+.gbm-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--gbm-border-2);
+  border-radius: 8px;
+  height: 36px;
+  padding: 0 12px;
+  width: 280px;
+  max-width: 100%;
+  background: var(--gbm-hover);
+  color: var(--gbm-muted);
+}
+
+.gbm-search input {
+  border: 0;
+  outline: none;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--gbm-text-strong);
+  background: transparent;
+}
+
+.gbm-search svg {
+  flex-shrink: 0;
+}
+
+.gbm-select {
+  height: 36px;
+  border: 1px solid var(--gbm-border-2);
+  border-radius: 8px;
+  padding: 0 28px 0 12px;
+  font-size: 14px;
+  background: var(--gbm-hover);
+  color: var(--gbm-text-strong);
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%23a0a0a0' fill='none' stroke-width='1.5'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+
+.gbm-buy-gb {
+  height: 36px;
+  background: var(--gbm-buy);
+  color: var(--gb-accent-ink);
+  border: 0;
+  border-radius: 8px;
+  padding: 0 16px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.gbm-buy-gb:hover {
+  filter: brightness(1.06);
+}
+
+.gbm-ghost-btn {
+  height: 36px;
+  background: var(--gbm-hover);
+  color: var(--gbm-text-strong);
+  border: 1px solid var(--gbm-border-2);
+  border-radius: 8px;
+  padding: 0 14px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.gbm-ghost-btn:hover {
+  background: var(--gbm-hover-2);
+}
+
+.gbm-cart-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+  color: var(--gbm-text-strong);
+}
+
+.gbm-cart-dot {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  background: var(--gbm-buy);
+  color: var(--gb-accent-ink);
+  font-size: 10px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+/* ── Filter dropdown row ────────────────────────────────────────────────── */
+.gbm-dd-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--gbm-text-strong);
+  margin: 8px 0 12px;
+}
+
+.gbm-dd-wrap {
+  position: relative;
+}
+
+.gbm-dd {
+  background: none;
+  border: 0;
+  font-size: 14px;
+  color: var(--gbm-text-strong);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.gbm-dd::after {
+  content: "▾";
+  font-size: 10px;
+  color: var(--gbm-muted);
+}
+
+.gbm-menu {
+  display: none;
+  position: absolute;
+  top: 120%;
+  left: 0;
+  z-index: 20;
+  background: var(--gb-glass-2);
+  border: 1px solid var(--gbm-border);
+  border-radius: 8px;
+  min-width: 200px;
+  box-shadow: var(--gb-shadow-sm);
+  padding: 6px 0;
+  backdrop-filter: blur(var(--gb-blur)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--gb-blur)) saturate(145%);
+}
+
+.gbm-menu.gbm-open {
+  display: block;
+}
+
+.gbm-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--gbm-text-strong);
+}
+
+.gbm-menu button:hover {
+  background: var(--gbm-hover);
+}
+
+.gbm-menu button.gbm-on {
+  font-weight: 700;
+  color: var(--gbm-link);
+}
+
+.gbm-price-inputs {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px;
+  align-items: center;
+}
+
+.gbm-price-inputs input {
+  width: 80px;
+  height: 32px;
+  border: 1px solid var(--gbm-border-2);
+  border-radius: 6px;
+  padding: 0 8px;
+  font-size: 13px;
+  background: var(--gbm-hover);
+  color: var(--gbm-text-strong);
+}
+
+/* ── Chip bar ───────────────────────────────────────────────────────────── */
+.gbm-chip-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.gbm-chip-arrow {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gbm-hover-2);
+  color: var(--gbm-text-strong);
+  cursor: pointer;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+
+.gbm-chip-arrow:hover {
+  background: var(--gbm-border-2);
+}
+
+.gbm-chip-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.gbm-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  flex: 1;
+  padding: 4px 0;
+}
+
+.gbm-chips::-webkit-scrollbar {
+  height: 0;
+}
+
+.gbm-chip {
+  background: var(--gbm-hover-2);
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 14px;
+  color: var(--gbm-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.gbm-chip.gbm-active {
+  background: var(--gbm-buy);
+  color: var(--gb-accent-ink);
+}
+
+/* ── Item grid ──────────────────────────────────────────────────────────── */
+/* `auto-fit` (not `auto-fill`) so the cards stretch to fill the row instead of
+   leaving a run of empty tracks on the right of a wide window. */
+.gbm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 20px 12px;
+}
+
+.gbm-card {
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  width: 100%;
+  padding: 0;
+}
+
+.gbm-card:hover .gbm-card-title {
+  color: var(--gbm-link);
+}
+
+.gbm-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--gbm-hover-2);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.gbm-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gbm-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gbm-text-strong);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.5em;
+}
+
+.gbm-by {
+  font-size: 12px;
+  color: var(--gbm-muted);
+  margin: 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gbm-price {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gbm-text-strong);
+}
+
+.gbm-coin {
+  width: 14px;
+  height: 14px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--gbm-gb);
+  color: var(--gb-accent-ink);
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.gbm-empty {
+  color: var(--gbm-muted);
+  padding: 40px 0;
+  text-align: center;
+  grid-column: 1 / -1;
+}
+/* ── Item detail page ───────────────────────────────────────────────────── */
+.gbm-item-page {
+  display: none;
+  padding: 20px 32px 48px;
+}
+
+.gbm-item-page.gbm-open {
+  display: block;
+}
+
+.gbm-item-top {
+  display: grid;
+  grid-template-columns: minmax(240px, 480px) 1fr;
+  gap: 36px;
+  max-width: 1100px;
+}
+
+@media (max-width: 820px) {
+  .gbm-item-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gbm-preview-box {
+  background: var(--gbm-hover-2);
+  min-height: 420px;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.gbm-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gbm-preview-btns {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.gbm-preview-btns button {
+  background: var(--gb-glass-2);
+  border: 1px solid var(--gbm-border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--gbm-text-strong);
+  cursor: pointer;
+  backdrop-filter: blur(var(--gb-blur));
+  -webkit-backdrop-filter: blur(var(--gb-blur));
+}
+
+.gbm-preview-btns button.gbm-on {
+  background: var(--gbm-buy);
+  border-color: var(--gbm-buy);
+  color: var(--gb-accent-ink);
+}
+
+.gbm-item-info {
+  position: relative;
+}
+
+.gbm-item-info h1 {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--gbm-text-strong);
+  line-height: 1.15;
+}
+
+.gbm-byline {
+  font-size: 14px;
+  color: var(--gbm-muted);
+  margin: 6px 0 12px;
+}
+
+.gbm-item-info hr {
+  border: 0;
+  border-top: 1px solid var(--gbm-border);
+  margin: 0 0 16px;
+}
+
+.gbm-cart-float {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--gbm-text-strong);
+}
+
+.gbm-spec {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px 16px;
+  font-size: 14px;
+  align-items: start;
+  margin: 10px 0;
+}
+
+.gbm-spec .gbm-k {
+  color: var(--gbm-muted);
+  padding-top: 4px;
+}
+
+.gbm-price-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gbm-text-strong);
+}
+
+.gbm-actions {
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 16px;
+}
+
+.gbm-btn-buy {
+  height: 48px;
+  background: var(--gbm-buy);
+  color: var(--gb-accent-ink);
+  border: 0;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gbm-btn-buy:hover {
+  filter: brightness(1.06);
+}
+
+.gbm-btn-buy:disabled,
+.gbm-btn-cart:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.gbm-btn-cart {
+  height: 48px;
+  background: var(--gbm-hover-2);
+  color: var(--gbm-text-strong);
+  border: 1px solid var(--gbm-border);
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gbm-btn-cart:hover {
+  background: var(--gbm-hover);
+}
+
+.gbm-fav-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  color: var(--gbm-muted);
+  margin-top: 8px;
+}
+
+.gbm-fav-row button {
+  background: none;
+  border: 0;
+  color: var(--gbm-muted);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.gbm-block {
+  margin-top: 28px;
+  max-width: 1100px;
+}
+
+.gbm-block h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gbm-text-strong);
+  margin-bottom: 12px;
+}
+
+/* Recommendations container: just a padded surface — the columns are provided
+   by the nested .gbm-grid. (Previously this element was itself a grid, which
+   crushed every recommendation into a single narrow column.) */
+.gbm-recs {
+  background: var(--gbm-hover);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.gbm-recs .gbm-grid {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.gbm-recs .gbm-thumb {
+  background: var(--gbm-hover-2);
+}
+
+.gbm-back {
+  background: none;
+  border: 0;
+  color: var(--gbm-muted);
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 12px;
+  padding: 0;
+}
+
+.gbm-back:hover {
+  color: var(--gbm-text-strong);
+}
+
+/* ── Cart ───────────────────────────────────────────────────────────────── */
+.gbm-cart-page {
+  padding: 24px 32px 48px;
+  max-width: 960px;
+  display: none;
+}
+
+.gbm-cart-page.gbm-open {
+  display: block;
+}
+
+.gbm-cart-heading {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--gbm-text-strong);
+  margin-bottom: 16px;
+}
+
+.gbm-cart-list {
+  border: 1px solid var(--gbm-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.gbm-cart-row {
+  display: grid;
+  grid-template-columns: 72px 1fr auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--gbm-border);
+}
+
+.gbm-cart-row:last-child {
+  border-bottom: 0;
+}
+
+.gbm-cart-row .gbm-mini {
+  width: 72px;
+  height: 72px;
+  background: var(--gbm-hover-2);
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.gbm-cart-row .gbm-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gbm-cart-row h3 {
+  font-size: 16px;
+  color: var(--gbm-text-strong);
+  font-weight: 600;
+}
+
+.gbm-qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gbm-qty button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--gbm-border);
+  background: var(--gbm-hover);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.gbm-remove {
+  background: none;
+  border: 0;
+  color: #f87171;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.gbm-cart-summary {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.gbm-summary-box {
+  width: 320px;
+  border: 1px solid var(--gbm-border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.gbm-summary-box .gbm-line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.gbm-summary-box .gbm-total {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 12px 0;
+}
+
+/* ── GB store ───────────────────────────────────────────────────────────── */
+.gbm-gb-page {
+  display: none;
+  min-height: 100%;
+  background: var(--gb-void);
+  color: var(--gbm-text-strong);
+}
+
+.gbm-gb-page.gbm-open {
+  display: block;
+}
+
+.gbm-gb-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+}
+
+.gbm-gb-title {
+  text-align: center;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 24px 0 36px;
+  line-height: 1.15;
+}
+
+.gbm-gb-sec {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.gbm-gb-bonus-box {
+  background: var(--gb-accent-soft);
+  border: 1px solid var(--gb-accent-line);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gbm-gb-bonus-box .gbm-tag {
+  background: var(--gbm-hover-2);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gbm-gb-bonus-box .gbm-t {
+  font-weight: 700;
+}
+
+.gbm-gb-bonus-box .gbm-s {
+  color: var(--gb-accent);
+  font-size: 13px;
+}
+
+.gbm-gb-list {
+  background: var(--gbm-hover);
+  border-radius: 0 0 12px 12px;
+  padding: 8px 10px 10px;
+  margin-bottom: 28px;
+}
+
+.gbm-gb-list.gbm-plain {
+  border-radius: 12px;
+}
+
+.gbm-gb-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+}
+
+.gbm-gb-row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gbm-coin-g {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7dff6a, #22810a);
+  display: inline-grid;
+  place-items: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.gbm-gb-now {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.gbm-gb-old {
+  color: var(--gbm-muted);
+  text-decoration: line-through;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gbm-gb-more {
+  color: var(--gbm-gb);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gbm-gb-for {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gbm-link);
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.gbm-gb-pay {
+  min-width: 140px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--gbm-hover-2);
+  color: var(--gbm-text-strong);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.gbm-gb-pay.gbm-hi {
+  background: var(--gbm-buy);
+  color: var(--gb-accent-ink);
+}
+
+.gbm-gb-pay:hover {
+  filter: brightness(1.05);
+}
+
+.gbm-gb-pay:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.gbm-gb-bal-line {
+  text-align: right;
+  color: var(--gbm-muted);
+  font-size: 13px;
+  margin: -8px 0 20px;
+}
+
+.gbm-plus-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+@media (max-width: 700px) {
+  .gbm-plus-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gbm-plus-card {
+  border: 1px solid var(--gbm-border);
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 13px;
+  color: var(--gbm-text);
+  display: flex;
+  flex-direction: column;
+}
+
+.gbm-plus-card h4 {
+  font-size: 15px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--gbm-text-strong);
+}
+
+.gbm-plus-card ul {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.gbm-plus-card li {
+  margin: 6px 0;
+}
+
+.gbm-plus-card .gbm-gb-pay {
+  width: 100%;
+  margin-top: auto;
+}
+
+.gbm-faq {
+  border-top: 1px solid var(--gbm-border);
+}
+
+.gbm-faq details {
+  border-bottom: 1px solid var(--gbm-border);
+}
+
+.gbm-faq summary {
+  padding: 16px 4px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  color: var(--gbm-text-strong);
+}
+
+.gbm-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.gbm-faq summary::after {
+  content: "▾";
+  color: var(--gbm-muted);
+}
+
+.gbm-faq p {
+  padding: 0 4px 16px;
+  color: var(--gbm-muted);
+  font-size: 14px;
+}
+
+/* ── Toast + modal ──────────────────────────────────────────────────────── */
+.gbm-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gb-glass-2);
+  color: var(--gbm-text-strong);
+  border: 1px solid var(--gbm-border);
+  padding: 12px 20px;
+  border-radius: 8px;
+  display: none;
+  z-index: 60;
+  font-size: 14px;
+  box-shadow: var(--gb-shadow);
+  backdrop-filter: blur(var(--gb-blur)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--gb-blur)) saturate(145%);
+}
+
+.gbm-toast.gbm-show {
+  display: block;
+}
+
+.gbm-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 55;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.gbm-modal-bg.gbm-open {
+  display: flex;
+}
+
+.gbm-modal {
+  background: var(--gb-glass-2);
+  border: 1px solid var(--gbm-border);
+  border-radius: 12px;
+  width: 420px;
+  max-width: 100%;
+  padding: 24px;
+  color: var(--gbm-text-strong);
+  box-shadow: var(--gb-shadow);
+  backdrop-filter: blur(var(--gb-blur)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--gb-blur)) saturate(145%);
+}
+
+.gbm-modal h3 {
+  font-size: 22px;
+  margin-bottom: 8px;
+  color: var(--gbm-text-strong);
+}
+
+.gbm-modal p {
+  color: var(--gbm-muted);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.gbm-modal .gbm-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+.gbm-modal .gbm-row strong {
+  text-align: right;
+  word-break: break-word;
+}
+
+.gbm-modal .gbm-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gbm-modal .gbm-btns button {
+  flex: 1;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.gbm-ok {
+  background: var(--gbm-buy);
+  color: var(--gb-accent-ink);
+}
+
+.gbm-ok.gbm-green {
+  background: var(--gbm-gb);
+}
+
+.gbm-ok:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.gbm-cancel {
+  background: var(--gbm-hover-2);
+  color: var(--gbm-text-strong);
+}
+/* ── Featured shelves (рекомендации администратора) ─────────────────────── */
+/* Полки собирает админ в панели управления: он же задаёт название подборки и
+   порядок предметов. Полки показываются над сеткой только в полном списке. */
+.gbm-shelves {
+  margin-bottom: 28px;
+}
+
+.gbm-shelf + .gbm-shelf {
+  margin-top: 16px;
+}
+
+.gbm-shelf-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gbm-text-strong);
+  margin: 0 0 10px;
+}
+
+/* Горизонтальная лента: полка не растягивает страницу вниз, а прокручивается. */
+.gbm-shelf-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 148px;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x proximity;
+}
+
+.gbm-shelf-row > * {
+  scroll-snap-align: start;
+}
+
+.gbm-shelf-row::-webkit-scrollbar {
+  height: 8px;
+}
+
+.gbm-shelf-row::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.gbm-shelf-row::-webkit-scrollbar-thumb {
+  background: var(--gbm-border);
+  border-radius: 999px;
+}

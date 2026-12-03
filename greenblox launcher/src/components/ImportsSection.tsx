@@ -4,17 +4,19 @@
 import { useMemo } from "react";
 import { ImportInstance, ImportLanguage, listImports } from "../game/imports";
 import { IconCoin } from "./MenuIcons";
+import { useGameText } from "../i18n/game";
 
 function CoinIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return <IconCoin className={className} />;
 }
 
 function OneCShop({ instance, onBuy }: { instance: ImportInstance; onBuy: (id: string) => void }) {
+  const text = useGameText();
   const data = instance.data as { balance: number; items: { id: string; name: string; price: number; description: string; owned?: boolean }[] };
   return (
     <div className="border-t border-white/8 bg-black/20 px-3 py-3">
       <div className="mb-2 flex items-center justify-between">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-yellow-300/80">Магазин</div>
+        <div className="text-[10px] font-bold uppercase tracking-wider text-yellow-300/80">{text("shop")}</div>
         <div className="flex items-center gap-1.5 text-[11px] font-bold text-yellow-300">
           <CoinIcon className="h-3.5 w-3.5" />
           {data.balance}
@@ -39,7 +41,7 @@ function OneCShop({ instance, onBuy }: { instance: ImportInstance; onBuy: (id: s
                     : "bg-yellow-400 text-black hover:bg-yellow-300 active:scale-95"
               }`}
             >
-              {item.owned ? "✓ Куплено" : `${item.price} 🪙`}
+              {item.owned ? text("purchased") : `${item.price} 🪙`}
             </button>
           </div>
         ))}
@@ -59,6 +61,7 @@ export function ImportsSection({
   onUnload: (lang: ImportLanguage) => void;
   on1CBuy: (itemId: string) => void;
 }) {
+  const text = useGameText();
   const all = useMemo(() => listImports(), []);
   const oneC = loaded.find((l) => l.language === "1C");
 
@@ -87,7 +90,7 @@ export function ImportsSection({
                   on ? "bg-rose-500/80 text-white hover:bg-rose-500" : "bg-[#1ed760]/90 text-[#05210e] hover:bg-[#1ed760]"
                 }`}
               >
-                {on ? "Выгрузить" : "Загрузить"}
+                {on ? text("unload") : text("load")}
               </button>
             </div>
             {on && inst && inst.logs.length > 0 && (
@@ -105,14 +108,8 @@ export function ImportsSection({
           </div>
         );
       })}
-      <div className="rounded-xl border border-white/5 bg-black/20 p-2.5 font-mono text-[10px] leading-relaxed text-white/30">
-        <span className="text-violet-300/80">// подсказка</span>
-        <br />
-        <span className="text-white/60">Lua</span> — NPC-проводник у спавна
-        <br />
-        <span className="text-white/60">1C</span> — бухгалтерия монет + магазин
-        <br />
-        <span className="text-white/60">Esc</span> — закрыть меню
+      <div className="whitespace-pre-line rounded-xl border border-white/5 bg-black/20 p-2.5 font-mono text-[10px] leading-relaxed text-white/30">
+        {text("moduleHint")}
       </div>
     </div>
   );

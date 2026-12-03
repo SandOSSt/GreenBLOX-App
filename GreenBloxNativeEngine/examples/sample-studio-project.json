@@ -1,0 +1,469 @@
+{
+  "title": "Native Engine Studio Import Test",
+  "sceneData": {
+    "environment": {
+      "skyColor": "#182941",
+      "ambientColor": "#9ab8e8",
+      "ambientIntensity": 0.3,
+      "sunColor": "#fff0cf",
+      "sunIntensity": 1.1,
+      "sunDirection": { "x": -0.5, "y": 0.82, "z": -0.3 },
+      "fogEnabled": true,
+      "fogColor": "#405672",
+      "fogDensity": 0.012
+    },
+    "rootEntities": [
+      {
+        "id": "native-ground",
+        "name": "Ground",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 0, "y": -0.5, "z": 4 },
+            "rotation": { "x": 0, "y": 0, "z": 0 },
+            "scale": { "x": 24, "y": 1, "z": 30 }
+          },
+          {
+            "type": "Mesh",
+            "geometry": "plane",
+            "material": "grass",
+            "color": "#39734c",
+            "transparency": 0
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-blue-block",
+        "name": "Blue Block",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 0, "y": 1, "z": 3 },
+            "rotation": { "x": 0, "y": 0.2, "z": 0 },
+            "scale": { "x": 3, "y": 3, "z": 3 }
+          },
+          {
+            "type": "Mesh",
+            "geometry": "cube",
+            "material": "Metal",
+            "roughness": 0.18,
+            "metalness": 0.75,
+            "color": "#16b8d2"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-glass-pane",
+        "name": "Glass Pane",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 0, "y": 1, "z": 1.2 },
+            "rotation": { "x": 0, "y": 0, "z": 0 },
+            "scale": { "x": 2.5, "y": 2.5, "z": 0.18 }
+          },
+          {
+            "type": "Mesh",
+            "geometry": "cube",
+            "color": "#91e5f4",
+            "transparency": 0.55
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-orange-block",
+        "name": "Orange Block",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": -4, "y": 0.5, "z": 1 },
+            "rotation": { "x": 0, "y": 0, "z": 0 },
+            "scale": { "x": 1.5, "y": 1.5, "z": 1.5 }
+          },
+          {
+            "type": "Mesh",
+            "geometry": "cube",
+            "color": "#f28a20"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-sphere",
+        "name": "Sphere",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": -5, "y": 1, "z": 2 },
+            "scale": { "x": 2, "y": 2, "z": 2 }
+          },
+          {
+            "type": "Mesh",
+            "geometry": "sphere",
+            "color": "#f4c542"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-cylinder",
+        "name": "Cylinder",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 5, "y": 1, "z": 3 },
+            "scale": { "x": 1.8, "y": 2.4, "z": 1.8 }
+          },
+          {
+            "type": "Mesh",
+            "geometry": "cylinder",
+            "color": "#a855f7"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-capsule",
+        "name": "Capsule",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 8, "y": 1, "z": 3 },
+            "scale": { "x": 1.8, "y": 2.4, "z": 1.8 }
+          },
+          {
+            "type": "Mesh",
+            "geometry": "capsule",
+            "color": "#38bdf8"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-cone",
+        "name": "Cone",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 2.8, "y": 0.9, "z": 5 },
+            "scale": { "x": 1.7, "y": 2, "z": 1.7 }
+          },
+          {
+            "type": "Mesh",
+            "geometry": "cone",
+            "color": "#ef4444",
+            "emissive": "#ff351f",
+            "emissiveIntensity": 0.35
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-wedge",
+        "name": "Wedge",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": -8, "y": 0.8, "z": 5 },
+            "scale": { "x": 2.5, "y": 2, "z": 2.5 }
+          },
+          {
+            "type": "Mesh",
+            "geometry": "wedge",
+            "color": "#22c55e"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-terrain",
+        "name": "Terrain Patch",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 12, "y": 0, "z": 14 },
+            "rotation": { "x": 0, "y": 0.15, "z": 0 },
+            "scale": { "x": 12, "y": 2, "z": 12 }
+          },
+          {
+            "type": "Mesh",
+            "geometry": "terrain",
+            "terrainData": {
+              "resolution": 5,
+              "heights": [
+                -0.12, -0.1, -0.06, -0.1, -0.12,
+                -0.1, 0.02, 0.12, 0.03, -0.1,
+                -0.06, 0.12, 0.38, 0.12, -0.06,
+                -0.1, 0.03, 0.12, 0.02, -0.1,
+                -0.12, -0.1, -0.06, -0.1, -0.12
+              ],
+              "colors": [
+                0.22, 0.39, 0.2, 0.25, 0.44, 0.21, 0.3, 0.5, 0.24, 0.25, 0.44, 0.21, 0.22, 0.39, 0.2,
+                0.25, 0.44, 0.21, 0.34, 0.53, 0.26, 0.48, 0.57, 0.3, 0.34, 0.53, 0.26, 0.25, 0.44, 0.21,
+                0.3, 0.5, 0.24, 0.48, 0.57, 0.3, 0.58, 0.52, 0.32, 0.48, 0.57, 0.3, 0.3, 0.5, 0.24,
+                0.25, 0.44, 0.21, 0.34, 0.53, 0.26, 0.48, 0.57, 0.3, 0.34, 0.53, 0.26, 0.25, 0.44, 0.21,
+                0.22, 0.39, 0.2, 0.25, 0.44, 0.21, 0.3, 0.5, 0.24, 0.25, 0.44, 0.21, 0.22, 0.39, 0.2
+              ],
+              "revision": 1
+            }
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-imported-obj",
+        "name": "Imported OBJ Pyramid",
+        "className": "Model",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": -7, "y": 2, "z": -5 },
+            "rotation": { "x": 0, "y": 0.35, "z": 0 },
+            "scale": { "x": 2, "y": 3, "z": 2 },
+            "parentEntityId": null
+          },
+          {
+            "type": "Mesh",
+            "enabled": true,
+            "geometry": "custom",
+            "modelUrl": "/api/models/3.obj",
+            "textureUrl": "/api/textures/7",
+            "modelName": "gb-test-pyramid.obj",
+            "color": "#e6a14a",
+            "roughness": 0.4,
+            "metalness": 0.1
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-imported-obj-copy",
+        "name": "Second Imported OBJ Pyramid",
+        "className": "Model",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": -10, "y": 2, "z": -5 },
+            "rotation": { "x": 0.1, "y": -0.5, "z": 0 },
+            "scale": { "x": 1.5, "y": 2, "z": 1.5 },
+            "parentEntityId": null
+          },
+          {
+            "type": "Mesh",
+            "enabled": true,
+            "geometry": "custom",
+            "modelUrl": "/api/models/3.obj",
+            "textureUrl": "/api/textures/7",
+            "modelName": "gb-test-pyramid.obj",
+            "color": "#65d9ff",
+            "roughness": 0.4,
+            "metalness": 0.1
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-parent-model",
+        "name": "Rotated Parent Model",
+        "className": "Model",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 7, "y": 1, "z": -3 },
+            "rotation": { "x": 0, "y": 0.65, "z": 0 },
+            "scale": { "x": 1.5, "y": 1.5, "z": 1.5 },
+            "parentEntityId": null
+          }
+        ],
+        "children": ["native-parented-block"]
+      },
+      {
+        "id": "native-parented-block",
+        "name": "Parented Block",
+        "className": "Part",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 2, "y": 0, "z": 0 },
+            "rotation": { "x": 0, "y": 0.2, "z": 0 },
+            "scale": { "x": 1, "y": 1, "z": 1 },
+            "parentEntityId": "native-parent-model"
+          },
+          {
+            "type": "Mesh",
+            "geometry": "cube",
+            "color": "#f0a050",
+            "roughness": 0.45
+          }
+        ],
+        "children": ["native-grandchild-sphere"]
+      },
+      {
+        "id": "native-grandchild-sphere",
+        "name": "Nested Sphere",
+        "className": "Part",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 0, "y": 1.5, "z": 0 },
+            "rotation": { "x": 0, "y": 0, "z": 0 },
+            "scale": { "x": 0.8, "y": 0.8, "z": 0.8 },
+            "parentEntityId": "native-parented-block"
+          },
+          {
+            "type": "Mesh",
+            "geometry": "sphere",
+            "color": "#e6d05a",
+            "roughness": 0.3
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-point-light",
+        "name": "Warm Point Light",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": -3, "y": 5, "z": 2 },
+            "rotation": { "x": 0, "y": 0, "z": 0 },
+            "scale": { "x": 1, "y": 1, "z": 1 }
+          },
+          {
+            "type": "Light",
+            "enabled": true,
+            "lightType": "point",
+            "color": "#ffae42",
+            "intensity": 2.0,
+            "range": 14,
+            "castShadow": false
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-spot-light",
+        "name": "Spot Light",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 4, "y": 7, "z": -4 },
+            "rotation": { "x": -0.9, "y": 3.14, "z": 0 },
+            "scale": { "x": 1, "y": 1, "z": 1 }
+          },
+          {
+            "type": "Light",
+            "enabled": true,
+            "lightType": "spot",
+            "color": "#65d9ff",
+            "intensity": 2.5,
+            "range": 24,
+            "castShadow": false
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-directional-light",
+        "name": "Directional Light",
+        "service": "Workspace",
+        "components": [
+          {
+            "type": "Transform",
+            "position": { "x": 0, "y": 10, "z": 0 },
+            "rotation": { "x": -1.2, "y": 0.4, "z": 0 },
+            "scale": { "x": 1, "y": 1, "z": 1 }
+          },
+          {
+            "type": "Light",
+            "enabled": true,
+            "lightType": "directional",
+            "color": "#ffe5b0",
+            "intensity": 0.8,
+            "range": 16,
+            "castShadow": false
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-game-coin",
+        "name": "Gameplay Coin",
+        "service": "Workspace",
+        "components": [
+          { "type": "Transform", "position": { "x": 0, "y": 2.4, "z": 4 }, "scale": { "x": 0.8, "y": 0.8, "z": 0.8 } },
+          { "type": "Mesh", "geometry": "sphere", "color": "#ffd43b", "emissive": "#ffca28", "emissiveIntensity": 0.7 },
+          { "type": "RigidBody", "isTrigger": true, "collisionLayer": "Trigger" },
+          { "type": "GameplayTrigger", "kind": "coin" }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-game-hazard",
+        "name": "Gameplay Hazard",
+        "service": "Workspace",
+        "components": [
+          { "type": "Transform", "position": { "x": 8, "y": 0.2, "z": 4 }, "scale": { "x": 4, "y": 0.4, "z": 4 } },
+          { "type": "Mesh", "geometry": "cube", "color": "#e34b35", "emissive": "#f0442d", "emissiveIntensity": 0.5 },
+          { "type": "RigidBody", "isTrigger": true, "collisionLayer": "Trigger" },
+          { "type": "GameplayTrigger", "kind": "kill" }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-game-checkpoint",
+        "name": "Gameplay Checkpoint",
+        "service": "Workspace",
+        "components": [
+          { "type": "Transform", "position": { "x": -8, "y": 0.3, "z": 4 }, "scale": { "x": 3, "y": 0.6, "z": 3 } },
+          { "type": "Mesh", "geometry": "cube", "color": "#2fb6e8", "emissive": "#179aca", "emissiveIntensity": 0.5 },
+          { "type": "RigidBody", "isTrigger": true, "collisionLayer": "Trigger" },
+          { "type": "GameplayTrigger", "kind": "checkpoint", "stage": 1 }
+        ],
+        "children": []
+      },
+      {
+        "id": "native-game-finish",
+        "name": "Gameplay Finish",
+        "service": "Workspace",
+        "components": [
+          { "type": "Transform", "position": { "x": 0, "y": 0.3, "z": -8 }, "scale": { "x": 5, "y": 0.6, "z": 3 } },
+          { "type": "Mesh", "geometry": "cube", "color": "#43c97b", "emissive": "#29a85d", "emissiveIntensity": 0.5 },
+          { "type": "RigidBody", "isTrigger": true, "collisionLayer": "Trigger" },
+          { "type": "GameplayTrigger", "kind": "win" }
+        ],
+        "children": []
+      },
+      {
+        "id": "not-in-workspace",
+        "name": "Stored Asset",
+        "service": "ReplicatedStorage",
+        "components": [
+          { "type": "Transform", "position": { "x": 100, "y": 0, "z": 0 }, "scale": { "x": 2, "y": 2, "z": 2 } },
+          { "type": "Mesh", "geometry": "cube", "color": "#ffffff" }
+        ],
+        "children": []
+      }
+    ]
+  }
+}

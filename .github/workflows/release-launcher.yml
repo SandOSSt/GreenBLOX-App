@@ -1,0 +1,50 @@
+name: Release GreenBlox Launcher
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows-release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: greenblox launcher/package-lock.json
+
+      - name: Install launcher dependencies
+        working-directory: greenblox launcher
+        run: npm ci
+
+      - name: Build installer and portable app
+        working-directory: greenblox launcher
+        run: npm run dist
+
+      - name: Verify release tag matches app version
+        shell: pwsh
+        run: |
+          $package = Get-Content -Raw "greenblox launcher/package.json" | ConvertFrom-Json
+          if ("v$($package.version)" -ne "${{ github.ref_name }}") {
+            throw "Release tag must be v$($package.version)."
+          }
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: GreenBlox ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            greenblox launcher/release-overlay/GreenBlox-Setup-*.exe
+            greenblox launcher/release-overlay/GreenBlox-Portable-*.exe
+            greenblox launcher/release-overlay/latest.yml

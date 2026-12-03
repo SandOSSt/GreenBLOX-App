@@ -1,15 +1,39 @@
 {
   "name": "greenblox-launcher",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.15",
+  "description": "GreenBlox desktop launcher",
+  "author": "GreenBlox",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test:water": "node scripts/water-material.integration.mjs",
+    "test:terrain": "node scripts/terrain.integration.mjs",
+    "test:particles": "node scripts/particles.integration.mjs",
+    "test:native-launch": "node scripts/native-launch.integration.cjs",
+    "test:native-hud-engine": "node scripts/native-hud.engine.integration.mjs",
+    "test:native-hud-renderer": "electron scripts/native-hud.renderer.integration.cjs",
+    "test:native-hud": "npm run test:native-launch && npm run test:native-hud-engine && npm run test:native-hud-renderer",
+    "test:game-invite": "node scripts/game-invite.integration.mjs",
+    "test:native-world": "node scripts/native-world.integration.mjs",
+    "test:custom-installer": "node scripts/build-custom-installer.cjs --self-test",
+    "i18n:check": "node scripts/i18n-coverage.mjs",
+    "electron": "electron .",
+    "electron:dev": "electron . --dev-server=http://localhost:5173",
+    "icon": "electron electron/makeIcon.cjs",
+    "installer:assets": "electron electron/makeInstallerAssets.cjs",
+    "build:native": "cmd /c ..\\GreenBloxNativeEngine\\build.cmd",
+    "dist": "npm run icon && npm run installer:assets && npm run build:native && npm run build && electron-builder --win --publish never --config.electronDist=node_modules/electron/dist && node scripts/build-custom-installer.cjs",
+    "dist:dir": "npm run icon && npm run installer:assets && npm run build:native && npm run build && electron-builder --win --dir --publish never --config.electronDist=node_modules/electron/dist"
   },
   "dependencies": {
     "clsx": "2.1.1",
+    "electron-updater": "^6.8.11",
+    "lucide-react": "^1.83.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "tailwind-merge": "3.4.0",
@@ -22,9 +46,79 @@
     "@types/react-dom": "19.2.3",
     "@types/three": "^0.185.1",
     "@vitejs/plugin-react": "5.1.1",
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.3.2",
     "vite-plugin-singlefile": "2.3.0"
+  },
+  "build": {
+    "appId": "com.greenblox.launcher",
+    "productName": "GreenBlox",
+    "copyright": "Copyright © 2026 GreenBlox",
+    "directories": {
+      "output": "release-overlay",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../GreenBloxNativeEngine/build/GreenBloxNativeEngine.exe",
+        "to": "native/GreenBloxNativeEngine.exe"
+      },
+      {
+        "from": "../GreenBloxNativeEngine/third_party/luau/LICENSE.txt",
+        "to": "native/licenses/Luau-LICENSE.txt"
+      },
+      {
+        "from": "../GreenBloxNativeEngine/third_party/luau/lua_LICENSE.txt",
+        "to": "native/licenses/Lua-LICENSE.txt"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "GreenBlox-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "language": "1049",
+      "include": "build/installer.nsh",
+      "installerIcon": "build/installerHeaderIcon.ico",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GreenBlox",
+      "artifactName": "GreenBlox-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "GreenBlox-Portable-${version}.${ext}"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "SandOSSt",
+      "repo": "GreenBLOX-App"
+    }
   }
 }

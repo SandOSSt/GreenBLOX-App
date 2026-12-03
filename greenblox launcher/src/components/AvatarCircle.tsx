@@ -15,13 +15,13 @@ export default function AvatarCircle({ name, color, size = 44, status }: Props) 
   return (
     <span className="relative inline-flex shrink-0">
       <span
-        className="flex items-center justify-center rounded-full font-extrabold text-white"
+        className="gb-avatar-content flex items-center justify-center rounded-full font-extrabold text-white"
         style={{
           width: size,
           height: size,
           fontSize: size * 0.4,
           background: `linear-gradient(150deg, ${color}, ${color}55 60%, #141414)`,
-          boxShadow: status && status !== "offline" ? `0 0 12px ${statusColor(status)}66` : "none",
+          boxShadow: "none",
         }}
       >
         {letter}

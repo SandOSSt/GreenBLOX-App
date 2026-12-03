@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="greenblox">
+<head>
+<meta charset="UTF-8" />
+<title>Marketplace preview</title>
+<!-- Launcher theme tokens (mirrors the :root / html[data-theme] blocks of
+     src/index.css) so this harness shows exactly what the store looks like
+     inside the launcher under the default dark and Roblox-light themes. -->
+<style>
+  :root {
+    --gb-void: #070a09;
+    --gb-shell: #0b0f0d;
+    --gb-ink: #eef4f0;
+    --gb-dim: rgba(238, 244, 240, 0.56);
+    --gb-faint: rgba(238, 244, 240, 0.34);
+    --gb-raise: rgba(255, 255, 255, 0.045);
+    --gb-raise-2: rgba(255, 255, 255, 0.085);
+    --gb-line: rgba(255, 255, 255, 0.08);
+    --gb-line-2: rgba(255, 255, 255, 0.16);
+    --gb-accent: #23d97f;
+    --gb-accent-2: #8ce99a;
+    --gb-accent-ink: #04160c;
+    --gb-accent-soft: rgba(35, 217, 127, 0.13);
+    --gb-accent-line: rgba(35, 217, 127, 0.34);
+    --gb-glow: rgba(35, 217, 127, 0.34);
+    --gb-glass-2: rgba(27, 35, 31, 0.72);
+    --gb-shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.34);
+    --gb-shadow: 0 22px 48px rgba(0, 0, 0, 0.46);
+    --gb-blur: 22px;
+  }
+  html[data-theme="roblox-light"] {
+    --gb-void: #e6eaed;
+    --gb-shell: #eef1f4;
+    --gb-ink: #101a16;
+    --gb-dim: rgba(16, 26, 22, 0.62);
+    --gb-faint: rgba(16, 26, 22, 0.42);
+    --gb-raise: rgba(14, 25, 20, 0.045);
+    --gb-raise-2: rgba(14, 25, 20, 0.08);
+    --gb-line: rgba(14, 25, 20, 0.1);
+    --gb-line-2: rgba(14, 25, 20, 0.18);
+    --gb-accent: #0ea472;
+    --gb-accent-2: #0b8a5f;
+    --gb-accent-ink: #ffffff;
+    --gb-accent-soft: rgba(14, 164, 114, 0.12);
+    --gb-accent-line: rgba(14, 164, 114, 0.32);
+    --gb-glow: rgba(14, 164, 114, 0.24);
+    --gb-glass-2: rgba(255, 255, 255, 0.86);
+    --gb-shadow-sm: 0 8px 22px rgba(19, 38, 30, 0.08);
+    --gb-shadow: 0 22px 44px rgba(19, 38, 30, 0.12);
+  }
+  body { margin: 0; height: 100vh; overflow: auto; }
+</style>
+<link rel="stylesheet" href="marketplace.css" />
+</head>
+<body>
+<div class="gbm-root">
+  <div class="gbm-page">
+    <div class="gbm-head">
+      <h1 class="gbm-title">Магазин</h1>
+      <label class="gbm-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input placeholder="Пошук" />
+      </label>
+      <select class="gbm-select">
+        <option>Усі</option>
+        <option>Аксесуари</option>
+      </select>
+      <button class="gbm-ghost-btn">Магазин аватарів</button>
+      <button class="gbm-buy-gb">Придбати GB</button>
+      <button class="gbm-cart-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M6 6 5 3H2"/></svg>
+        <span class="gbm-cart-dot">2</span>
+      </button>
+    </div>
+
+    <div class="gbm-dd-row">
+      <div class="gbm-dd-wrap"><button class="gbm-dd">Будь-яка ціна</button></div>
+      <div class="gbm-dd-wrap"><button class="gbm-dd">Сортування Релевантність</button></div>
+    </div>
+
+    <div class="gbm-chip-bar">
+      <button class="gbm-chip-arrow" disabled>‹</button>
+      <div class="gbm-chips">
+        <button class="gbm-chip gbm-active">Усі</button>
+        <button class="gbm-chip">ShopTester</button>
+        <button class="gbm-chip">Андро-Тейт</button>
+      </div>
+      <button class="gbm-chip-arrow">›</button>
+    </div>
+
+    <div class="gbm-grid">
+      <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">FURRY</h3><div class="gbm-by">Від Андро-Тейт</div><div class="gbm-price"><span class="gbm-coin">G</span>6 000</div></button>
+      <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">sadsda</h3><div class="gbm-by">Від Андро-Тейт</div><div class="gbm-price"><span class="gbm-coin">G</span>5</div></button>
+      <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">Шапочка обезьяны</h3><div class="gbm-by">Від Андро-Тейт</div><div class="gbm-price"><span class="gbm-coin">G</span>50 000</div></button>
+      <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">sdsdsd</h3><div class="gbm-by">Від Андро-Тейт</div><div class="gbm-price"><span class="gbm-coin">G</span>0</div></button>
+      <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">ку</h3><div class="gbm-by">Від Андро-Тейт</div><div class="gbm-price"><span class="gbm-coin">G</span>15</div></button>
+      <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">Neon Hat</h3><div class="gbm-by">Від ShopTester</div><div class="gbm-price"><span class="gbm-coin">G</span>50</div></button>
+    </div>
+
+    <div class="gbm-item-page gbm-open" style="padding-left:0;padding-right:0">
+      <button class="gbm-back">← Магазин</button>
+      <div class="gbm-block">
+        <h2>Рекомендації</h2>
+        <div class="gbm-recs">
+          <div class="gbm-grid">
+            <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">FURRY</h3><div class="gbm-by">Від Андро-Тейт</div><div class="gbm-price"><span class="gbm-coin">G</span>6 000</div></button>
+            <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">sadsda</h3><div class="gbm-by">Від Андро-Тейт</div><div class="gbm-price"><span class="gbm-coin">G</span>5</div></button>
+            <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">Шапочка обезьяны</h3><div class="gbm-by">Від Андро-Тейт</div><div class="gbm-price"><span class="gbm-coin">G</span>50 000</div></button>
+            <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">sdsdsd</h3><div class="gbm-by">Від Андро-Тейт</div><div class="gbm-price"><span class="gbm-coin">G</span>0</div></button>
+            <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">ку</h3><div class="gbm-by">Від Андро-Тейт</div><div class="gbm-price"><span class="gbm-coin">G</span>15</div></button>
+            <button class="gbm-card"><div class="gbm-thumb"></div><h3 class="gbm-card-title">Neon Hat</h3><div class="gbm-by">Від ShopTester</div><div class="gbm-price"><span class="gbm-coin">G</span>50</div></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Toggle the same data-theme attribute the launcher sets on <html>.
+  const themes = ["greenblox", "roblox-light"];
+  let i = 0;
+  const btn = document.createElement("button");
+  btn.textContent = "Перемкнути тему";
+  Object.assign(btn.style, { position: "fixed", right: "16px", top: "16px", zIndex: 100, padding: "10px 16px", borderRadius: "10px", border: "1px solid var(--gb-line-2)", background: "var(--gb-raise-2)", color: "var(--gb-ink)", cursor: "pointer" });
+  btn.onclick = () => { i = (i + 1) % themes.length; document.documentElement.dataset.theme = themes[i]; };
+  document.body.appendChild(btn);
+</script>
+</body>
+</html>
+
+
+
+</invoke>
